@@ -75,6 +75,7 @@ The server provides essential web crawling and search tools:
 - [Python 3.12+](https://www.python.org/downloads/) if running the MCP server directly through uv
 - [Supabase](https://supabase.com/) (database for RAG)
 - [OpenAI API key](https://platform.openai.com/api-keys) (for generating embeddings)
+- [OpenRouter API key](https://openrouter.ai/keys) (for LLM chat completions)
 - [Neo4j](https://neo4j.com/) (optional, for knowledge graph functionality) - see [Knowledge Graph Setup](#knowledge-graph-setup) section
 
 ## Installation
@@ -185,11 +186,15 @@ HOST=0.0.0.0
 PORT=8051
 TRANSPORT=sse
 
-# OpenAI API Configuration
+# OpenAI API Configuration (for embeddings)
 OPENAI_API_KEY=your_openai_api_key
 
-# LLM for summaries and contextual embeddings
-MODEL_CHOICE=gpt-4.1-nano
+# OpenRouter API Configuration (for LLM chat completions)
+OPENROUTER_API_KEY=your_openrouter_api_key
+
+# LLM for summaries and contextual embeddings (OpenRouter format)
+# Use OpenRouter model format like: openai/gpt-4.1-nano, anthropic/claude-3-haiku, etc.
+MODEL_CHOICE=openai/gpt-4.1-nano
 
 # RAG Strategies (set to "true" or "false", default to "false")
 USE_CONTEXTUAL_EMBEDDINGS=false
@@ -207,6 +212,34 @@ NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
 NEO4J_PASSWORD=your_neo4j_password
 ```
+
+### OpenRouter Integration
+
+This MCP server now uses **OpenRouter** for LLM chat completions while maintaining OpenAI for embeddings. This provides several advantages:
+
+- **Model Flexibility**: Access to 200+ models from multiple providers (OpenAI, Anthropic, Google, Meta, etc.)
+- **Cost Optimization**: Choose the most cost-effective model for your use case
+- **Reliability**: OpenRouter's unified API with automatic failover
+- **Performance**: Optimized routing to the fastest available endpoint
+
+#### Supported Models
+
+Popular model choices for the `MODEL_CHOICE` environment variable:
+
+- **OpenAI**: `openai/gpt-4.1-nano`, `openai/gpt-4.1-mini`, `openai/gpt-4o`
+- **Anthropic**: `anthropic/claude-3-haiku`, `anthropic/claude-3-sonnet`
+- **Google**: `google/gemini-flash-1.5`, `google/gemini-pro-1.5`
+- **Meta**: `meta-llama/llama-3.1-8b-instruct`, `meta-llama/llama-3.1-70b-instruct`
+- **DeepSeek**: `deepseek/deepseek-chat`, `deepseek/deepseek-coder`
+
+For the full list, visit [OpenRouter Models](https://openrouter.ai/models).
+
+#### Configuration Notes
+
+- **OpenAI API Key**: Still required for embeddings (`text-embedding-3-small`)
+- **OpenRouter API Key**: Required for all LLM chat completions
+- **Model Format**: Use OpenRouter's model format (`provider/model-name`)
+- **Fallback**: If OpenRouter is unavailable, the system will log errors but continue with reduced functionality
 
 ### RAG Strategy Options
 
@@ -364,6 +397,7 @@ Add this server to your MCP configuration for Claude Desktop, Windsurf, or any o
       "env": {
         "TRANSPORT": "stdio",
         "OPENAI_API_KEY": "your_openai_api_key",
+        "OPENROUTER_API_KEY": "your_openrouter_api_key",
         "SUPABASE_URL": "your_supabase_url",
         "SUPABASE_SERVICE_KEY": "your_supabase_service_key",
         "USE_KNOWLEDGE_GRAPH": "false",
@@ -386,6 +420,7 @@ Add this server to your MCP configuration for Claude Desktop, Windsurf, or any o
       "args": ["run", "--rm", "-i", 
                "-e", "TRANSPORT", 
                "-e", "OPENAI_API_KEY", 
+               "-e", "OPENROUTER_API_KEY",
                "-e", "SUPABASE_URL", 
                "-e", "SUPABASE_SERVICE_KEY",
                "-e", "USE_KNOWLEDGE_GRAPH",
@@ -396,6 +431,7 @@ Add this server to your MCP configuration for Claude Desktop, Windsurf, or any o
       "env": {
         "TRANSPORT": "stdio",
         "OPENAI_API_KEY": "your_openai_api_key",
+        "OPENROUTER_API_KEY": "your_openrouter_api_key",
         "SUPABASE_URL": "your_supabase_url",
         "SUPABASE_SERVICE_KEY": "your_supabase_service_key",
         "USE_KNOWLEDGE_GRAPH": "false",

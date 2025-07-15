@@ -14,6 +14,27 @@ import time
 # Load OpenAI API key for embeddings
 openai.api_key = os.getenv("OPENAI_API_KEY")
 
+# Initialize OpenRouter client for chat completions
+def get_openrouter_client():
+    """
+    Get an OpenRouter-configured OpenAI client for chat completions.
+    
+    Returns:
+        OpenAI client configured for OpenRouter
+    """
+    openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+    if not openrouter_api_key:
+        raise ValueError("OPENROUTER_API_KEY must be set in environment variables for chat completions")
+    
+    return openai.OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=openrouter_api_key,
+        default_headers={
+            "HTTP-Referer": os.getenv("YOUR_SITE_URL", ""),  # Optional for rankings
+            "X-Title": os.getenv("YOUR_SITE_NAME", "Crawl4AI-MCP"),  # Optional for rankings
+        }
+    )
+
 def get_supabase_client() -> Client:
     """
     Get a Supabase client with the URL and key from environment variables.
@@ -112,9 +133,12 @@ def generate_contextual_embedding(full_document: str, chunk: str) -> Tuple[str, 
         - The contextual text that situates the chunk within the document
         - Boolean indicating if contextual embedding was performed
     """
-    model_choice = os.getenv("MODEL_CHOICE")
+    model_choice = os.getenv("MODEL_CHOICE", "openai/gpt-4.1-nano")
     
     try:
+        # Get OpenRouter client for chat completions
+        openrouter_client = get_openrouter_client()
+        
         # Create the prompt for generating contextual information
         prompt = f"""<document> 
 {full_document[:25000]} 
@@ -125,8 +149,8 @@ Here is the chunk we want to situate within the whole document
 </chunk> 
 Please give a short succinct context to situate this chunk within the overall document for the purposes of improving search retrieval of the chunk. Answer only with the succinct context and nothing else."""
 
-        # Call the OpenAI API to generate contextual information
-        response = openai.chat.completions.create(
+        # Call the OpenRouter API to generate contextual information
+        response = openrouter_client.chat.completions.create(
             model=model_choice,
             messages=[
                 {"role": "system", "content": "You are a helpful assistant that provides concise contextual information."},
@@ -449,7 +473,7 @@ def generate_code_example_summary(code: str, context_before: str, context_after:
     Returns:
         A summary of what the code example demonstrates
     """
-    model_choice = os.getenv("MODEL_CHOICE")
+    model_choice = os.getenv("MODEL_CHOICE", "openai/gpt-4.1-nano")
     
     # Create the prompt
     prompt = f"""<context_before>
@@ -468,14 +492,17 @@ Based on the code example and its surrounding context, provide a concise summary
 """
     
     try:
-        response = openai.chat.completions.create(
+        # Get OpenRouter client for chat completions
+        openrouter_client = get_openrouter_client()
+        
+        response = openrouter_client.chat.completions.create(
             model=model_choice,
             messages=[
                 {"role": "system", "content": "You are a helpful assistant that provides concise code example summaries."},
                 {"role": "user", "content": prompt}
             ],
             temperature=0.3,
-            max_tokens=100
+            max_tokens=300
         )
         
         return response.choices[0].message.content.strip()
@@ -631,7 +658,7 @@ def extract_source_summary(source_id: str, content: str, max_length: int = 500) 
     """
     Extract a summary for a source from its content using an LLM.
     
-    This function uses the OpenAI API to generate a concise summary of the source content.
+    This function uses the OpenRouter API to generate a concise summary of the source content.
     
     Args:
         source_id: The source ID (domain)
@@ -648,7 +675,7 @@ def extract_source_summary(source_id: str, content: str, max_length: int = 500) 
         return default_summary
     
     # Get the model choice from environment variables
-    model_choice = os.getenv("MODEL_CHOICE")
+    model_choice = os.getenv("MODEL_CHOICE", "openai/gpt-4.1-nano")
     
     # Limit content length to avoid token limits
     truncated_content = content[:25000] if len(content) > 25000 else content
@@ -662,15 +689,18 @@ The above content is from the documentation for '{source_id}'. Please provide a 
 """
     
     try:
-        # Call the OpenAI API to generate the summary
-        response = openai.chat.completions.create(
+        # Get OpenRouter client for chat completions
+        openrouter_client = get_openrouter_client()
+        
+        # Call the OpenRouter API to generate the summary
+        response = openrouter_client.chat.completions.create(
             model=model_choice,
             messages=[
                 {"role": "system", "content": "You are a helpful assistant that provides concise library/tool/framework summaries."},
                 {"role": "user", "content": prompt}
             ],
             temperature=0.3,
-            max_tokens=150
+            max_tokens=300
         )
         
         # Extract the generated summary

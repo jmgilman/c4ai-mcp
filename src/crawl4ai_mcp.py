@@ -191,6 +191,10 @@ async def crawl4ai_lifespan(server: FastMCP) -> AsyncIterator[Crawl4AIContext]:
         print("Knowledge graph functionality disabled - set USE_KNOWLEDGE_GRAPH=true to enable")
     
     try:
+        # Small delay to ensure all components are fully initialized
+        await asyncio.sleep(0.5)
+        print("✓ All components initialized - server ready for requests")
+        
         yield Crawl4AIContext(
             crawler=crawler,
             supabase_client=supabase_client,
