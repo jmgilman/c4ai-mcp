@@ -47,6 +47,8 @@ The Crawl4AI RAG MCP server is just the beginning. Here's where we're headed:
 - **Content Chunking**: Intelligently splits content by headers and size for better processing
 - **Vector Search**: Performs RAG over crawled content, optionally filtering by data source for precision
 - **Source Retrieval**: Retrieve sources available for filtering to guide the RAG process
+- **Full Docker Support**: Complete Docker compatibility including Neo4j knowledge graph functionality
+- **Knowledge Graph Integration**: AI hallucination detection and repository analysis with included Neo4j Docker setup
 
 ## Tools
 
@@ -137,7 +139,7 @@ Before running the server, you need to set up the database with the pgvector ext
 
 To enable AI hallucination detection and repository analysis features, you need to set up Neo4j.
 
-Also, the knowledge graph implementation isn't fully compatible with Docker yet, so I would recommend right now running directly through uv if you want to use the hallucination detection within the MCP server!
+**Neo4j Docker Support**: The knowledge graph implementation is now fully compatible with Docker! You can run the entire MCP server with Neo4j using the included Docker setup.
 
 For installing Neo4j:
 
@@ -158,6 +160,37 @@ The easiest way to get Neo4j running locally is with the [Local AI Package](http
    - URI: `bolt://localhost:7687`
    - Username: `neo4j`
    - Password: Check the Local AI Package documentation for the default password
+
+### Using the Included Neo4j Docker Setup (Recommended)
+
+**Quick Setup** - Build and run Neo4j in under 2 minutes:
+
+1. **Build the Neo4j Docker image**:
+   ```bash
+   cd neo4j/docker-neo4j
+   ./build-docker-image.sh 5.9.0 community debian
+   ```
+
+2. **Run Neo4j container**:
+   ```bash
+    docker run -d --name neo4j-container -p 7474:7474 -p 7687:7687 -v neo4j-data:/data -v neo4j-logs:/logs -e NEO4J_AUTH=neo4j/password neo4jtest:11027
+   ```
+
+3. **Connection details**:
+   - **Web UI**: http://localhost:7474 (neo4j/your_password)
+   - **Bolt URI**: `bolt://localhost:7687` (for local) or `bolt://host.docker.internal:7687` (for MCP in Docker)
+
+4. **Update your .env file**:
+   ```bash
+   NEO4J_URI=bolt://localhost:7687
+   NEO4J_USER=neo4j
+   NEO4J_PASSWORD=password
+   USE_KNOWLEDGE_GRAPH=true
+   ```
+
+That's it! Neo4j is now running and ready for knowledge graph functionality.
+
+📖 **For detailed instructions, troubleshooting, and advanced configurations**, see the [Neo4j Docker Setup Guide](neo4j/docker-neo4j/README.md).
 
 ### Manual Neo4j Installation
 
@@ -208,9 +241,11 @@ SUPABASE_URL=your_supabase_project_url
 SUPABASE_SERVICE_KEY=your_supabase_service_key
 
 # Neo4j Configuration (required for knowledge graph functionality)
+# Use bolt://localhost:7687 for local Neo4j installation
+# Use bolt://host.docker.internal:7687 if MCP server is in Docker
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=your_neo4j_password
+NEO4J_PASSWORD=password
 ```
 
 ### OpenRouter Integration
@@ -276,11 +311,11 @@ Applies cross-encoder reranking to search results after initial retrieval. Uses 
 - **Benefits**: Better result relevance, especially for complex queries. Works with both regular RAG search and code example search.
 
 #### 5. **USE_KNOWLEDGE_GRAPH**
-Enables AI hallucination detection and repository analysis using Neo4j knowledge graphs. When enabled, the system can parse GitHub repositories into a graph database and validate AI-generated code against real repository structures. (NOT fully compatible with Docker yet, I'd recommend running through uv)
+Enables AI hallucination detection and repository analysis using Neo4j knowledge graphs. When enabled, the system can parse GitHub repositories into a graph database and validate AI-generated code against real repository structures. **Now fully compatible with Docker** using the included Neo4j Docker setup.
 
 - **When to use**: Enable this for AI coding assistants that need to validate generated code against real implementations, or when you want to detect when AI models hallucinate non-existent methods, classes, or incorrect usage patterns.
 - **Trade-offs**: Requires Neo4j setup and additional dependencies. Repository parsing can be slow for large codebases, and validation requires repositories to be pre-indexed.
-- **Cost**: No additional API costs for validation, but requires Neo4j infrastructure (can use free local installation or cloud AuraDB).
+- **Cost**: No additional API costs for validation, but requires Neo4j infrastructure (can use free local installation, included Docker setup, or cloud AuraDB).
 - **Benefits**: Provides three powerful tools: `parse_github_repository` for indexing codebases, `check_ai_script_hallucinations` for validating AI-generated code, and `query_knowledge_graph` for exploring indexed repositories.
 
 You can now tell the AI coding assistant to add a Python GitHub repository to the knowledge graph like:
@@ -381,7 +416,7 @@ Once you have the server running with SSE transport, you can connect to it using
 
 > **Note for Claude Code users**: 
 ```
-claude mcp add-json crawl4ai-rag '{"type":"http","url":"http://localhost:8051/sse"}' --scope user
+claude mcp add-json crawl4ai-rag '{"type":"sse","url":"http://localhost:8051/sse"}' --scope user
 ```
 
 ### Stdio Configuration
@@ -403,7 +438,7 @@ Add this server to your MCP configuration for Claude Desktop, Windsurf, or any o
         "USE_KNOWLEDGE_GRAPH": "false",
         "NEO4J_URI": "bolt://localhost:7687",
         "NEO4J_USER": "neo4j",
-        "NEO4J_PASSWORD": "your_neo4j_password"
+        "NEO4J_PASSWORD": "password"
       }
     }
   }
@@ -437,12 +472,14 @@ Add this server to your MCP configuration for Claude Desktop, Windsurf, or any o
         "USE_KNOWLEDGE_GRAPH": "false",
         "NEO4J_URI": "bolt://localhost:7687",
         "NEO4J_USER": "neo4j",
-        "NEO4J_PASSWORD": "your_neo4j_password"
+        "NEO4J_PASSWORD": "password"
       }
     }
   }
 }
 ```
+
+> **Note**: For Docker deployments with knowledge graph enabled, use `bolt://host.docker.internal:7687` as the NEO4J_URI to connect to a local Neo4j instance.
 
 ## Knowledge Graph Architecture
 
