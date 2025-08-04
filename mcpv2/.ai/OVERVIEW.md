@@ -42,6 +42,11 @@ mcpv2/
 │   ├── integration/      # Integration tests
 │   ├── load/             # Load tests
 │   └── security/         # Security tests
+├── examples/              # IDE integration examples
+│   └── ide/              # IDE-specific configurations
+│       ├── start_server.py    # MCP server startup script
+│       ├── start_mcp_server.sh # Wrapper script for IDE integration
+│       └── README.md          # Integration documentation
 ├── docker/               # Docker configuration
 ├── config/               # Configuration files
 ├── scripts/              # Utility scripts
@@ -138,6 +143,16 @@ just docker-run
 just docker-test
 ```
 
+## IDE Integration
+
+The project includes ready-to-use IDE integration examples in the `examples/ide/` directory:
+
+- **Cursor IDE**: Complete configuration with wrapper script for reliable MCP server startup
+- **VS Code**: MCP extension configuration
+- **Documentation**: Comprehensive setup and troubleshooting guides
+
+The examples demonstrate proper MCP server initialization, tool registration, and IDE-specific configuration patterns.
+
 ## Reference File Locations
 
 ### `.ai` Directory
@@ -194,11 +209,21 @@ This file. **ALWAYS** exists at project root. Contains project structure and gen
 
 Contextual documentation and reference materials. **ONLY** read when topic is relevant to current task.
 
+#### Current Contents:
+
+**`mcp_library_documentation.md`** - MCP library findings and usage patterns
+- **When to read**: Working with MCP functionality, server implementation, tool development
+- **Contains**: Package names, FastMCP usage, tool registration patterns, common issues and solutions
+- **Use case**: MCP server development, tool implementation, debugging MCP issues
+- **CRITICAL**: **MANDATORY** reading for any work involving MCP functionality
+
 ## Context Management
 
 **ALWAYS** start with `.ai/OVERVIEW.md` and `.ai/TOOLS.md`.
 
 **THEN** read project-specific files if working in subfolder.
+
+**FOR MCP WORK**: **MANDATORY** to read `.ai/resources/mcp_library_documentation.md` before any MCP-related development.
 
 **ONLY** load relevant `.ai/resources` files based on current task.
 

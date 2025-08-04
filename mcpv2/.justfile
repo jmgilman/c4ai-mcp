@@ -8,15 +8,25 @@ setup: ## Initialize the development environment
     uv pip install -e .
     @echo "Development environment ready!"
 
-# Run tests
-test: ## Run all tests
-    @echo "Running tests..."
+# Run unit tests only
+test: ## Run unit tests only (no network calls)
+    @echo "Running unit tests..."
+    uv run pytest -m "not integration" --cov=src --cov-report=term-missing
+
+# Run integration tests only
+test-integration: ## Run integration tests (includes network calls)
+    @echo "Running integration tests..."
+    uv run pytest -m integration
+
+# Run all tests
+test-all: ## Run all tests (unit + integration)
+    @echo "Running all tests..."
     uv run pytest
 
 # Run tests with coverage
-test-cov: ## Run tests with coverage report
+test-cov: ## Run tests with coverage report (unit tests only)
     @echo "Running tests with coverage..."
-    uv run pytest --cov=src --cov-report=html --cov-report=term-missing
+    uv run pytest -m "not integration" --cov=src --cov-report=html --cov-report=term-missing
 
 # Run specific test file
 test-file file: ## Run tests for a specific file (e.g., just test-file tests/unit/test_config.py)
@@ -119,4 +129,4 @@ info: ## Show project information
     @echo "Version: $(shell uv run python -c 'import toml; print(toml.load("pyproject.toml")["project"]["version"])')"
     @echo "Python: $(shell uv run python --version)"
     @echo "Dependencies:"
-    @uv tree 
+    @uv tree

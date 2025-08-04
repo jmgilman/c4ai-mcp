@@ -1,0 +1,52 @@
+# Cursor Configuration for Crawl4AI MCP Server
+
+## MCP Server Setup
+
+The Crawl4AI MCP server provides web crawling capabilities to AI agents in Cursor.
+
+### Available Tools
+
+- `crawl_single_page` - Crawl individual web pages
+- `crawl_multiple_pages` - Crawl multiple pages concurrently
+- `get_crawl_metrics` - Get performance statistics
+- `clear_crawl_data` - Clear stored data
+- `health_check` - Server health monitoring
+
+### Configuration
+
+Add this to your Cursor settings:
+
+```json
+{
+  "mcp.servers": {
+    "crawl4ai-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "examples/ide/start_server.py"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
+    }
+  }
+}
+```
+```
+
+### Usage Examples
+
+Ask the AI agent to:
+
+1. **Research topics**: "Crawl the Wikipedia page about Python programming"
+2. **Batch research**: "Crawl multiple pages about machine learning"
+3. **Monitor performance**: "Get the current crawl metrics"
+4. **Clear data**: "Clear all crawl data"
+
+### Testing
+
+Test the integration by asking:
+
+```
+"Please crawl https://en.wikipedia.org/wiki/Artificial_intelligence and summarize the key points"
+```
+
+The AI agent will use the MCP server to crawl the page and provide a summary.

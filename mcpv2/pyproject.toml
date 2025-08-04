@@ -20,12 +20,12 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "modelcontextprotocol>=0.1.0",
+    "mcp[cli]>=1.12.3",
     "crawl4ai>=0.1.0",
     "supabase>=2.0.0",
-    "openai>=1.0.0",               # For OpenRouter compatibility
+    "openai>=1.0.0",            # For OpenRouter compatibility
     "pydantic>=2.0.0",
-    "pydantic-settings>=2.0.0",    # For settings management
+    "pydantic-settings>=2.0.0", # For settings management
     "httpx>=0.25.0",
     "toml>=0.10.0",
     "structlog>=23.0.0",
@@ -52,6 +52,17 @@ test = [
 
 [project.scripts]
 crawl4ai-mcp = "src.main:main"
+
+[dependency-groups]
+dev = [
+    "black>=25.1.0",
+    "mypy>=1.17.1",
+    "pytest>=8.4.1",
+    "pytest-asyncio>=1.1.0",
+    "pytest-cov>=6.2.1",
+    "ruff>=0.9.10",
+    "types-toml>=0.10.8.20240310",
+]
 
 [tool.black]
 line-length = 88
@@ -133,6 +144,8 @@ markers = [
     "crawling: Web crawling tests",
     "rag: RAG functionality tests",
 ]
+# Exclude integration tests by default for unit test runs
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
 
 [tool.coverage.run]
 source = ["src"]
