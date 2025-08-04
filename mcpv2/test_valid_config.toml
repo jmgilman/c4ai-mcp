@@ -1,0 +1,25 @@
+[openrouter]
+api_key = "test_key_123"
+embedding_model = "text-embedding-3-small"
+completion_model = "anthropic/claude-3.5-sonnet"
+
+[supabase]
+url = "https://test.supabase.co"
+key = "test_key_123"
+
+[server]
+port = 8051
+host = "0.0.0.0"
+log_level = "INFO"
+
+[crawling]
+max_concurrent_crawls = 10
+chunk_size = 5000
+timeout_seconds = 30
+max_depth = 3
+user_agent = "Crawl4AI-MCP/2.0"
+
+[rag]
+similarity_threshold = 0.7
+max_results = 10
+embedding_dimensions = 1536 

@@ -25,6 +25,7 @@ dependencies = [
     "supabase>=2.0.0",
     "openai>=1.0.0",               # For OpenRouter compatibility
     "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",    # For settings management
     "httpx>=0.25.0",
     "toml>=0.10.0",
     "structlog>=23.0.0",
@@ -73,6 +74,8 @@ extend-exclude = '''
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+
+[tool.ruff.lint]
 select = [
     "E",  # pycodestyle errors
     "W",  # pycodestyle warnings
@@ -88,7 +91,7 @@ ignore = [
     "C901", # too complex
 ]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
 
 [tool.mypy]
@@ -120,6 +123,16 @@ addopts = [
     "--cov-fail-under=80",
 ]
 asyncio_mode = "auto"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "load: Load/performance tests",
+    "security: Security tests",
+    "slow: Slow running tests",
+    "api: API-related tests",
+    "crawling: Web crawling tests",
+    "rag: RAG functionality tests",
+]
 
 [tool.coverage.run]
 source = ["src"]
