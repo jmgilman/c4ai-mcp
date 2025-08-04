@@ -4,7 +4,6 @@ MCP Tools implementation for Crawl4AI.
 This module provides the MCP tool implementations using the FastMCP framework.
 """
 
-import asyncio
 from datetime import UTC
 from typing import Any
 from urllib.parse import urlparse

@@ -6,7 +6,6 @@ Tests the configuration loading, validation, and management functions.
 
 import os
 import tempfile
-from pathlib import Path
 from unittest.mock import MagicMock, mock_open, patch
 
 import pytest
@@ -14,10 +13,10 @@ import toml
 
 from src.config import (
     Config,
-    load_config,
     OpenRouterConfig,
-    SupabaseConfig,
     ServerConfig,
+    SupabaseConfig,
+    load_config,
 )
 
 

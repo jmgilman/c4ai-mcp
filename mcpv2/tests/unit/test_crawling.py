@@ -4,20 +4,20 @@ Unit tests for crawling infrastructure.
 Tests the basic crawling functionality, content chunking, and storage.
 """
 
-import pytest
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
 from datetime import datetime, timedelta
+from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from src.config import CrawlingConfig
 from src.crawling.crawler import (
-    Crawl4AICrawler,
     ContentChunker,
-    InMemoryContentStorage,
+    Crawl4AICrawler,
     CrawlChunk,
     CrawlMetrics,
+    InMemoryContentStorage,
     quick_crawl,
 )
-from src.config import CrawlingConfig
 
 
 class TestContentChunker:

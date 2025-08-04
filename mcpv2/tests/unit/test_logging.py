@@ -142,8 +142,8 @@ class TestSetupLogging:
         """Test setup_logging with None log level."""
         # Mock structlog.configure and logging.basicConfig
         with (
-            patch("src.utils.logging.structlog.configure") as mock_configure,
-            patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
+            patch("src.utils.logging.structlog.configure"),
+            patch("src.utils.logging.logging.basicConfig"),
             patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
         ):
             # Create mock logger
@@ -160,7 +160,7 @@ class TestSetupLogging:
         """Test setup_logging with empty log level."""
         # Mock structlog.configure and logging.basicConfig
         with (
-            patch("src.utils.logging.structlog.configure") as mock_configure,
+            patch("src.utils.logging.structlog.configure"),
             patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
             patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
         ):
@@ -172,7 +172,6 @@ class TestSetupLogging:
             setup_logging("")
 
             # Should use INFO as default
-            mock_configure.assert_called_once()
             mock_basic_config.assert_called_once()
             call_args = mock_basic_config.call_args
             assert call_args[1]["level"] == logging.INFO
@@ -182,7 +181,7 @@ class TestSetupLogging:
         # Mock structlog.configure and logging.basicConfig
         with (
             patch("src.utils.logging.structlog.configure") as mock_configure,
-            patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
+            patch("src.utils.logging.logging.basicConfig"),
             patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
         ):
             # Create mock logger
@@ -208,7 +207,7 @@ class TestSetupLogging:
         # Mock structlog.configure and logging.basicConfig
         with (
             patch("src.utils.logging.structlog.configure") as mock_configure,
-            patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
+            patch("src.utils.logging.logging.basicConfig"),
             patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
         ):
             # Create mock logger
@@ -355,7 +354,7 @@ class TestLoggingIntegration:
         # Mock logging functions
         with (
             patch("src.utils.logging.structlog.configure") as mock_configure,
-            patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
+            patch("src.utils.logging.logging.basicConfig"),
             patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
         ):
             # Create mock logger

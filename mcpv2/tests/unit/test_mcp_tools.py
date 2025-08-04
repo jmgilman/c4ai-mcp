@@ -4,13 +4,10 @@ Unit tests for MCP tools functionality.
 Tests the MCP tools implementation, tool registration, and tool execution.
 """
 
-import asyncio
-from datetime import UTC
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.config import Config
 from src.mcp.tools import Crawl4AITools, register_tools
 
 
@@ -25,21 +22,20 @@ class TestCrawl4AITools:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create mock logger
             mock_logger = MagicMock()
-            mock_get_logger.return_value = mock_logger
+            with patch("src.mcp.tools.get_logger", return_value=mock_logger):
+                # Test initialization
+                tools = Crawl4AITools(mock_server, mock_config)
 
-            # Test initialization
-            tools = Crawl4AITools(mock_server, mock_config)
-
-            # Verify initialization
-            assert tools.server == mock_server
-            assert tools.config == mock_config
-            assert tools.logger == mock_logger
-            assert tools.crawler == mock_crawler
+                # Verify initialization
+                assert tools.server == mock_server
+                assert tools.config == mock_config
+                assert tools.logger == mock_logger
+                assert tools.crawler == mock_crawler
 
             # Verify crawler was initialized with config
             from src.mcp.tools import Crawl4AICrawler
@@ -62,7 +58,7 @@ class TestCrawl4AITools:
             mock_get_logger.return_value = mock_logger
 
             # Test tool registration
-            tools = Crawl4AITools(mock_server, mock_config)
+            Crawl4AITools(mock_server, mock_config)
 
             # Verify logger was called (check for any info call)
             mock_logger.info.assert_called()
@@ -78,7 +74,7 @@ class TestCrawl4AITools:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
@@ -105,7 +101,7 @@ class TestCrawl4AITools:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
@@ -135,7 +131,7 @@ class TestCrawl4AITools:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance

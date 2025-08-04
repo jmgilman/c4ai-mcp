@@ -5,16 +5,16 @@ These tests perform actual network calls to verify the crawling system works
 with real websites. They should be run separately from unit tests.
 """
 
-import pytest
-import asyncio
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
-from src.crawling.crawler import Crawl4AICrawler, quick_crawl
 from src.config import CrawlingConfig
+from src.crawling.crawler import Crawl4AICrawler, quick_crawl
 
 
 @pytest.mark.integration

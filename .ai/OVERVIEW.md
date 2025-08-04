@@ -333,6 +333,39 @@ This is a **dual-project** repository containing both the legacy implementation 
 - **Legacy Reference**: Old code can be studied for ideas but bad practices are avoided
 - **Comprehensive Testing**: LLM-independent testing with live server validation and load testing
 
+### **MANDATORY Quality Assurance Requirements**
+
+**CRITICAL**: After making ANY changes to the code, the following checks MUST be run and ALL must pass before continuing ANY work:
+
+1. **Linting and Formatting**:
+   ```bash
+   cd mcpv2
+   just lint
+   just format
+   ```
+   - All linting errors must be fixed
+   - All formatting issues must be resolved
+   - No exceptions allowed
+
+2. **All Tests**:
+   ```bash
+   cd mcpv2
+   just test-all
+   ```
+   - All unit tests must pass
+   - All integration tests must pass
+   - All tests must be green before proceeding
+
+3. **Type Checking**:
+   ```bash
+   cd mcpv2
+   just type-check
+   ```
+   - All type checking must pass
+   - No mypy errors allowed
+
+**NO EXCEPTIONS**: These checks are mandatory and non-negotiable. Code quality and test coverage are paramount to the success of this project. Any work that doesn't pass these checks is incomplete and must be fixed before proceeding.
+
 ## Next Steps
 
 1. **Review this OVERVIEW** - Confirm approach and requirements

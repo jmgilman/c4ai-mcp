@@ -10,22 +10,19 @@ This module provides the core crawling functionality including:
 """
 
 import asyncio
-import logging
-import time
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from crawl4ai import (
     AsyncWebCrawler,
     BrowserConfig,
-    CrawlerRunConfig,
     CacheMode,
+    CrawlerRunConfig,
     CrawlResult,
     DefaultMarkdownGenerator,
     PruningContentFilter,
 )
-from crawl4ai.content_filter_strategy import PruningContentFilter
 
 from src.config import CrawlingConfig
 from src.utils.logging import get_logger
@@ -38,12 +35,12 @@ class CrawlMetrics:
     """Metrics for crawling operations."""
 
     start_time: datetime = field(default_factory=datetime.now)
-    end_time: Optional[datetime] = None
+    end_time: datetime | None = None
     pages_crawled: int = 0
     total_content_length: int = 0
     success_count: int = 0
     error_count: int = 0
-    errors: List[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
 
     @property
     def duration(self) -> float:
@@ -78,7 +75,7 @@ class CrawlChunk:
     content: str
     chunk_index: int
     total_chunks: int
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.now)
 
 
@@ -98,7 +95,7 @@ class ContentChunker:
 
     def chunk_content(
         self, content: str, url: str, title: str = ""
-    ) -> List[CrawlChunk]:
+    ) -> list[CrawlChunk]:
         """
         Split content into chunks.
 
@@ -162,10 +159,10 @@ class InMemoryContentStorage:
 
     def __init__(self):
         """Initialize the storage."""
-        self._chunks: List[CrawlChunk] = []
-        self._urls: Dict[str, List[CrawlChunk]] = {}
+        self._chunks: list[CrawlChunk] = []
+        self._urls: dict[str, list[CrawlChunk]] = {}
 
-    def store_chunks(self, chunks: List[CrawlChunk]) -> None:
+    def store_chunks(self, chunks: list[CrawlChunk]) -> None:
         """
         Store chunks in memory.
 
@@ -178,7 +175,7 @@ class InMemoryContentStorage:
                 self._urls[chunk.url] = []
             self._urls[chunk.url].append(chunk)
 
-    def get_chunks_by_url(self, url: str) -> List[CrawlChunk]:
+    def get_chunks_by_url(self, url: str) -> list[CrawlChunk]:
         """
         Get all chunks for a specific URL.
 
@@ -190,7 +187,7 @@ class InMemoryContentStorage:
         """
         return self._urls.get(url, [])
 
-    def get_all_chunks(self) -> List[CrawlChunk]:
+    def get_all_chunks(self) -> list[CrawlChunk]:
         """
         Get all stored chunks.
 
@@ -204,7 +201,7 @@ class InMemoryContentStorage:
         self._chunks.clear()
         self._urls.clear()
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """
         Get storage statistics.
 
@@ -291,7 +288,7 @@ class Crawl4AICrawler:
             logger.error(error_msg)
             raise
 
-    async def crawl_and_store(self, url: str) -> List[CrawlChunk]:
+    async def crawl_and_store(self, url: str) -> list[CrawlChunk]:
         """
         Crawl a page and store the content as chunks.
 
@@ -323,8 +320,8 @@ class Crawl4AICrawler:
         return chunks
 
     async def crawl_multiple_pages(
-        self, urls: List[str]
-    ) -> Dict[str, List[CrawlChunk]]:
+        self, urls: list[str]
+    ) -> dict[str, list[CrawlChunk]]:
         """
         Crawl multiple pages concurrently.
 
@@ -344,7 +341,7 @@ class Crawl4AICrawler:
 
         # Process results
         url_chunks = {}
-        for url, result in zip(urls, results):
+        for url, result in zip(urls, results, strict=False):
             if isinstance(result, Exception):
                 logger.error(f"Exception crawling {url}: {result}")
                 url_chunks[url] = []
@@ -362,7 +359,7 @@ class Crawl4AICrawler:
         """
         return self.metrics
 
-    def get_storage_stats(self) -> Dict[str, Any]:
+    def get_storage_stats(self) -> dict[str, Any]:
         """
         Get storage statistics.
 
@@ -383,7 +380,7 @@ class Crawl4AICrawler:
 
 
 # Convenience function for quick crawling
-async def quick_crawl(url: str, config: Optional[CrawlingConfig] = None) -> CrawlResult:
+async def quick_crawl(url: str, config: CrawlingConfig | None = None) -> CrawlResult:
     """
     Quick crawl function for simple use cases.
 

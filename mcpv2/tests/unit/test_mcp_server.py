@@ -4,7 +4,6 @@ Unit tests for MCP server functionality.
 Tests the MCP server implementation, FastMCP setup, and server lifecycle.
 """
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -62,7 +61,7 @@ class TestCrawl4AIMCPServer:
             mock_register_tools.return_value = mock_tools
 
             # Initialize the server with custom name
-            server = Crawl4AIMCPServer(mock_config)
+            Crawl4AIMCPServer(mock_config)
 
             # Verify setup functions were called with correct name
             mock_create_server.assert_called_once_with("crawl4ai-mcp")
@@ -207,7 +206,7 @@ class TestRunServer:
         # Mock the create_server and server methods
         with (
             patch("src.mcp.server.create_server") as mock_create_server,
-            patch("src.mcp.server.Crawl4AIMCPServer") as mock_server_class,
+            patch("src.mcp.server.Crawl4AIMCPServer"),
         ):
             # Create mock server instance
             mock_server = MagicMock()
@@ -231,7 +230,7 @@ class TestRunServer:
         # Mock the create_server and server methods
         with (
             patch("src.mcp.server.create_server") as mock_create_server,
-            patch("src.mcp.server.Crawl4AIMCPServer") as mock_server_class,
+            patch("src.mcp.server.Crawl4AIMCPServer"),
         ):
             # Create mock server instance that raises an exception
             mock_server = MagicMock()

@@ -8,8 +8,8 @@ import logging
 from typing import Any
 
 from src.config import Config
-from src.utils.logging import setup_logging
 from src.mcp.fastmcp_setup import create_fastmcp_server, register_crawl4ai_tools
+from src.utils.logging import setup_logging
 
 
 class Crawl4AIMCPServer:

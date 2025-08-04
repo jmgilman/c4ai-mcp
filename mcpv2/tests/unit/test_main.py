@@ -6,8 +6,7 @@ These tests verify that the main application can start and handle basic operatio
 
 import asyncio
 import signal
-import sys
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -23,8 +22,8 @@ class TestMainApplication:
         # Mock the configuration loading and server running
         with (
             patch("src.main.load_config") as mock_load_config,
-            patch("src.main.run_server") as mock_run_server,
-            patch("src.main.setup_signal_handlers") as mock_setup_signals,
+            patch("src.main.run_server"),
+            patch("src.main.setup_signal_handlers"),
         ):
             # Create a mock config
             mock_config = MagicMock()
@@ -57,8 +56,8 @@ class TestMainApplication:
         # Mock the configuration loading and server running
         with (
             patch("src.main.load_config") as mock_load_config,
-            patch("src.main.run_server") as mock_run_server,
-            patch("src.main.setup_signal_handlers") as mock_setup_signals,
+            patch("src.main.run_server"),
+            patch("src.main.setup_signal_handlers"),
         ):
             # Create a mock config
             mock_config = MagicMock()
@@ -122,7 +121,7 @@ class TestMainApplication:
         with (
             patch("src.main.load_config") as mock_load_config,
             patch("src.main.run_server", side_effect=KeyboardInterrupt()),
-            patch("src.main.setup_signal_handlers") as mock_setup_signals,
+            patch("src.main.setup_signal_handlers"),
         ):
             # Create a mock config
             mock_config = MagicMock()
@@ -147,7 +146,7 @@ class TestMainApplication:
         # Mock argparse and asyncio.run
         with (
             patch("src.main.asyncio.run") as mock_run,
-            patch("src.main.setup_logging") as mock_setup_logging,
+            patch("src.main.setup_logging"),
             patch("sys.argv", ["script", "--config", "test.toml"]),
         ):
             # Test CLI main function
@@ -261,9 +260,8 @@ class TestMainEntryPoint:
     def test_main_entry_point(self) -> None:
         """Test the main entry point when run directly."""
         # Mock cli_main to avoid actually running the application
-        with patch("src.main.cli_main") as mock_cli_main:
+        with patch("src.main.cli_main"):
             # Import and run the main block
-            import src.main
 
             # The main block should call cli_main
             # Since we're importing the module, we need to check if it was called
@@ -279,10 +277,10 @@ class TestLoggingSetup:
         """Test that logging is properly set up in main."""
         with (
             patch("src.main.load_config") as mock_load_config,
-            patch("src.main.run_server") as mock_run_server,
+            patch("src.main.run_server"),
             patch("src.main.setup_logging") as mock_setup_logging,
-            patch("src.main.get_logger") as mock_get_logger,
-            patch("src.main.setup_signal_handlers") as mock_setup_signals,
+            patch("src.main.get_logger"),
+            patch("src.main.setup_signal_handlers"),
         ):
             # Create a mock config
             mock_config = MagicMock()
