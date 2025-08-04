@@ -23,6 +23,14 @@ class TestMCPServerBasic:
         server_config = MagicMock()
         server_config.log_level = "INFO"
         config.server = server_config
+
+        # Create a mock crawling config
+        crawling_config = MagicMock()
+        crawling_config.max_concurrent_crawls = 10
+        crawling_config.chunk_size = 5000
+        crawling_config.timeout_seconds = 30
+        config.crawling = crawling_config
+
         return config
 
     def test_server_creation(self, test_config: Config) -> None:

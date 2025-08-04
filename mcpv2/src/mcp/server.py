@@ -7,9 +7,9 @@ This module provides the core MCP server functionality using the FastMCP framewo
 import logging
 from typing import Any
 
-from ..config import Config
-from ..utils.logging import setup_logging
-from .fastmcp_setup import create_fastmcp_server, register_crawl4ai_tools
+from src.config import Config
+from src.utils.logging import setup_logging
+from src.mcp.fastmcp_setup import create_fastmcp_server, register_crawl4ai_tools
 
 
 class Crawl4AIMCPServer:

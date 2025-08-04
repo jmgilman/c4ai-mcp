@@ -27,8 +27,8 @@ from crawl4ai import (
 )
 from crawl4ai.content_filter_strategy import PruningContentFilter
 
-from ..config import CrawlingConfig
-from ..utils.logging import get_logger
+from src.config import CrawlingConfig
+from src.utils.logging import get_logger
 
 logger = get_logger(__name__)
 

@@ -9,9 +9,9 @@ from datetime import UTC
 from typing import Any
 from urllib.parse import urlparse
 
-from ..config import Config
-from ..crawling.crawler import Crawl4AICrawler
-from ..utils.logging import get_logger
+from src.config import Config
+from src.crawling.crawler import Crawl4AICrawler
+from src.utils.logging import get_logger
 
 
 class Crawl4AITools:

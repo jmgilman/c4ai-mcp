@@ -7,6 +7,7 @@ Tests the basic crawling functionality, content chunking, and storage.
 import pytest
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
+from datetime import datetime, timedelta
 
 from src.crawling.crawler import (
     Crawl4AICrawler,
@@ -184,6 +185,33 @@ class TestCrawlMetrics:
         # 2 successes, 1 error = 66.7% success rate
         assert metrics.success_rate == pytest.approx(66.7, abs=0.1)
 
+    def test_duration_property(self):
+        """Test the duration property."""
+        metrics = CrawlMetrics()
+
+        # Test duration with default start time
+        duration = metrics.duration
+        assert isinstance(duration, float)
+        assert duration >= 0.0
+
+        # Test duration with custom end time
+        metrics.end_time = datetime.now() + timedelta(seconds=5)
+        duration = metrics.duration
+        assert isinstance(duration, float)
+        assert duration >= 0.0
+
+    def test_duration_with_custom_times(self):
+        """Test duration with custom start and end times."""
+        start_time = datetime.now()
+        end_time = start_time + timedelta(seconds=10)
+
+        metrics = CrawlMetrics()
+        metrics.start_time = start_time
+        metrics.end_time = end_time
+
+        duration = metrics.duration
+        assert duration == pytest.approx(10.0, abs=0.1)
+
 
 class TestCrawl4AICrawler:
     """Test the main crawler class."""
@@ -315,6 +343,34 @@ class TestAsyncCrawling:
             assert result.markdown == "Test content"
 
     @pytest.mark.asyncio
+    async def test_quick_crawl_with_default_config(self, config):
+        """Test quick_crawl with default configuration."""
+        # Mock the AsyncWebCrawler to avoid network calls
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Create a mock result
+            mock_result = MagicMock()
+            mock_result.success = True
+            mock_result.markdown = "Test content"
+            mock_result.metadata = {"title": "Test Page"}
+            mock_result.error_message = None
+
+            # Configure the mock
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(return_value=mock_result)
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test the function with None config
+            result = await quick_crawl("https://example.com", None)
+
+            # Verify the result
+            assert result.success is True
+            assert result.markdown == "Test content"
+
+    @pytest.mark.asyncio
     async def test_crawl_single_page_mocked(self, config):
         """Test crawling a single page with mocked crawler."""
         crawler = Crawl4AICrawler(config)
@@ -345,6 +401,194 @@ class TestAsyncCrawling:
             # Test that the crawler can be initialized without network calls
             assert crawler.browser_config is not None
             assert crawler.crawler_config is not None
+
+    @pytest.mark.asyncio
+    async def test_crawl_single_page_error_handling(self, config):
+        """Test error handling in crawl_single_page."""
+        crawler = Crawl4AICrawler(config)
+
+        # Mock the AsyncWebCrawler to simulate an error
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Configure the mock to raise an exception
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(side_effect=Exception("Test error"))
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test that the exception is properly handled
+            with pytest.raises(Exception, match="Test error"):
+                await crawler.crawl_single_page("https://example.com")
+
+            # Verify error was added to metrics
+            metrics = crawler.get_metrics()
+            assert metrics.error_count > 0
+            assert len(metrics.errors) > 0
+
+    @pytest.mark.asyncio
+    async def test_crawl_single_page_failed_result(self, config):
+        """Test handling of failed crawl result."""
+        crawler = Crawl4AICrawler(config)
+
+        # Mock the AsyncWebCrawler to return a failed result
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Create a mock failed result
+            mock_result = MagicMock()
+            mock_result.success = False
+            mock_result.markdown = ""
+            mock_result.metadata = {}
+            mock_result.error_message = "Failed to crawl"
+
+            # Configure the mock
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(return_value=mock_result)
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test the failed result
+            result = await crawler.crawl_single_page("https://example.com")
+
+            # Verify the result
+            assert result.success is False
+            assert result.error_message == "Failed to crawl"
+
+            # Verify error was added to metrics
+            metrics = crawler.get_metrics()
+            assert metrics.error_count > 0
+
+    @pytest.mark.asyncio
+    async def test_crawl_and_store_success(self, config):
+        """Test crawl_and_store method with successful crawl."""
+        crawler = Crawl4AICrawler(config)
+
+        # Mock the AsyncWebCrawler to return a successful result
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Create a mock successful result
+            mock_result = MagicMock()
+            mock_result.success = True
+            mock_result.markdown = "This is test content that should be chunked into multiple pieces for testing purposes."
+            mock_result.metadata = {"title": "Test Page"}
+            mock_result.error_message = None
+
+            # Configure the mock
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(return_value=mock_result)
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test crawl_and_store
+            chunks = await crawler.crawl_and_store("https://example.com")
+
+            # Verify chunks were created and stored
+            assert len(chunks) > 0
+            assert all(chunk.url == "https://example.com" for chunk in chunks)
+            assert all(chunk.title == "Test Page" for chunk in chunks)
+
+            # Verify chunks were stored
+            storage_stats = crawler.get_storage_stats()
+            assert storage_stats["total_chunks"] > 0
+
+    @pytest.mark.asyncio
+    async def test_crawl_and_store_failure(self, config):
+        """Test crawl_and_store method with failed crawl."""
+        crawler = Crawl4AICrawler(config)
+
+        # Mock the AsyncWebCrawler to return a failed result
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Create a mock failed result
+            mock_result = MagicMock()
+            mock_result.success = False
+            mock_result.markdown = ""
+            mock_result.metadata = {}
+            mock_result.error_message = "Failed to crawl"
+
+            # Configure the mock
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(return_value=mock_result)
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test crawl_and_store
+            chunks = await crawler.crawl_and_store("https://example.com")
+
+            # Verify no chunks were created
+            assert chunks == []
+
+            # Verify no chunks were stored
+            storage_stats = crawler.get_storage_stats()
+            assert storage_stats["total_chunks"] == 0
+
+    @pytest.mark.asyncio
+    async def test_crawl_multiple_pages_success(self, config):
+        """Test crawl_multiple_pages method with successful crawls."""
+        crawler = Crawl4AICrawler(config)
+
+        # Mock the AsyncWebCrawler to return successful results
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Create mock successful results
+            mock_result = MagicMock()
+            mock_result.success = True
+            mock_result.markdown = "Test content for multiple pages"
+            mock_result.metadata = {"title": "Test Page"}
+            mock_result.error_message = None
+
+            # Configure the mock
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(return_value=mock_result)
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test crawl_multiple_pages
+            urls = [
+                "https://example1.com",
+                "https://example2.com",
+                "https://example3.com",
+            ]
+            url_chunks = await crawler.crawl_multiple_pages(urls)
+
+            # Verify results
+            assert len(url_chunks) == 3
+            assert all(url in url_chunks for url in urls)
+            assert all(len(chunks) > 0 for chunks in url_chunks.values())
+
+    @pytest.mark.asyncio
+    async def test_crawl_multiple_pages_with_exceptions(self, config):
+        """Test crawl_multiple_pages method with exceptions."""
+        crawler = Crawl4AICrawler(config)
+
+        # Mock the AsyncWebCrawler to raise exceptions
+        with patch("src.crawling.crawler.AsyncWebCrawler") as mock_crawler:
+            # Configure the mock to raise an exception
+            mock_crawler_instance = AsyncMock()
+            mock_crawler_instance.__aenter__ = AsyncMock(
+                return_value=mock_crawler_instance
+            )
+            mock_crawler_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_crawler_instance.arun = AsyncMock(side_effect=Exception("Test error"))
+            mock_crawler.return_value = mock_crawler_instance
+
+            # Test crawl_multiple_pages
+            urls = ["https://example1.com", "https://example2.com"]
+            url_chunks = await crawler.crawl_multiple_pages(urls)
+
+            # Verify results
+            assert len(url_chunks) == 2
+            assert all(url in url_chunks for url in urls)
+            assert all(len(chunks) == 0 for chunks in url_chunks.values())
 
 
 class TestIntegration:

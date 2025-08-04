@@ -10,9 +10,9 @@ import signal
 import sys
 from typing import Any
 
-from .config import load_config
-from .mcp.server import run_server
-from .utils.logging import get_logger, setup_logging
+from src.config import load_config
+from src.mcp.server import run_server
+from src.utils.logging import get_logger, setup_logging
 
 
 def setup_signal_handlers(server_task: asyncio.Task) -> None:

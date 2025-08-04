@@ -7,13 +7,11 @@ to avoid circular imports between server.py and tools.py.
 
 from typing import Any
 
-from mcp.server import FastMCP
-
-from ..config import Config
-from ..utils.logging import get_logger
+from src.config import Config
+from src.utils.logging import get_logger
 
 
-def create_fastmcp_server(name: str = "crawl4ai-mcp") -> FastMCP:
+def create_fastmcp_server(name: str = "crawl4ai-mcp"):
     """
     Create a FastMCP server instance.
 
@@ -23,10 +21,13 @@ def create_fastmcp_server(name: str = "crawl4ai-mcp") -> FastMCP:
     Returns:
         Configured FastMCP server instance
     """
+    # Import here to avoid circular import
+    from mcp.server import FastMCP
+
     return FastMCP(name)
 
 
-def register_crawl4ai_tools(server: FastMCP, config: Config) -> Any:
+def register_crawl4ai_tools(server, config: Config) -> Any:
     """
     Register Crawl4AI tools with the FastMCP server.
 
@@ -38,7 +39,7 @@ def register_crawl4ai_tools(server: FastMCP, config: Config) -> Any:
         Tools instance
     """
     # Import here to avoid circular import
-    from .tools import Crawl4AITools
+    from src.mcp.tools import Crawl4AITools
 
     logger = get_logger(__name__)
     logger.info("Registering Crawl4AI tools with FastMCP server")

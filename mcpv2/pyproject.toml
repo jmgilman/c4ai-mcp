@@ -53,6 +53,10 @@ test = [
 [project.scripts]
 crawl4ai-mcp = "src.main:main"
 
+# Package configuration for absolute imports
+[tool.hatch.build]
+include = ["src/**/*.py", "src/**/*.toml", "src/**/*.md"]
+
 [dependency-groups]
 dev = [
     "black>=25.1.0",
