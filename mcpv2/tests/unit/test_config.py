@@ -23,79 +23,55 @@ from src.config import (
 class TestConfig:
     """Test cases for the Config class."""
 
-    def test_config_initialization_defaults(self):
+    def test_config_initialization_defaults(self, standard_env_vars):
         """Test Config initialization with default values."""
-        # Mock environment variables for required fields
-        with patch.dict(
-            os.environ,
-            {
-                "OPENROUTER_API_KEY": "test_api_key",
-                "SUPABASE_URL": "https://test.supabase.co",
-                "SUPABASE_KEY": "test_supabase_key",
-            },
-        ):
-            # Create config with required fields
-            config = Config(
-                openrouter=OpenRouterConfig(api_key="test_api_key"),
-                supabase=SupabaseConfig(
-                    url="https://test.supabase.co", key="test_supabase_key"
-                ),
-            )
+        # Create config with required fields
+        config = Config(
+            openrouter=OpenRouterConfig(api_key="test_api_key"),
+            supabase=SupabaseConfig(
+                url="https://test.supabase.co", key="test_supabase_key"
+            ),
+        )
 
-            # Verify default values
-            assert config.server.log_level == "INFO"
-            assert config.server.host == "0.0.0.0"
-            assert config.server.port == 8051
-            assert config.openrouter.api_key == "test_api_key"
-            assert config.supabase.url == "https://test.supabase.co"
-            assert config.supabase.key == "test_supabase_key"
+        # Verify default values
+        assert config.server.log_level == "INFO"
+        assert config.server.host == "0.0.0.0"
+        assert config.server.port == 8051
+        assert config.openrouter.api_key == "test_api_key"
+        assert config.supabase.url == "https://test.supabase.co"
+        assert config.supabase.key == "test_supabase_key"
 
-    def test_config_initialization_with_values(self):
+    def test_config_initialization_with_values(self, standard_env_vars):
         """Test Config initialization with custom values."""
-        # Mock environment variables for required fields
-        with patch.dict(
-            os.environ,
-            {
-                "OPENROUTER_API_KEY": "test_api_key",
-                "SUPABASE_URL": "https://test.supabase.co",
-                "SUPABASE_KEY": "test_supabase_key",
-            },
-        ):
-            config = Config(
-                openrouter=OpenRouterConfig(api_key="test_api_key"),
-                supabase=SupabaseConfig(
-                    url="https://test.supabase.co", key="test_supabase_key"
-                ),
-                server=ServerConfig(log_level="DEBUG", host="127.0.0.1", port=9000),
-            )
+        config = Config(
+            openrouter=OpenRouterConfig(api_key="test_api_key"),
+            supabase=SupabaseConfig(
+                url="https://test.supabase.co", key="test_supabase_key"
+            ),
+            server=ServerConfig(log_level="DEBUG", host="127.0.0.1", port=9000),
+        )
 
-            # Verify custom values
-            assert config.server.log_level == "DEBUG"
-            assert config.server.host == "127.0.0.1"
-            assert config.server.port == 9000
+        # Verify custom values
+        assert config.server.log_level == "DEBUG"
+        assert config.server.host == "127.0.0.1"
+        assert config.server.port == 9000
 
-    def test_config_server_attributes(self):
+    def test_config_server_attributes(self, standard_env_vars):
         """Test Config server attributes."""
-        # Mock environment variables for required fields
-        with patch.dict(
-            os.environ,
-            {
-                "OPENROUTER_API_KEY": "test_api_key",
-                "SUPABASE_URL": "https://test.supabase.co",
-                "SUPABASE_KEY": "test_supabase_key",
-            },
-        ):
-            config = Config(
-                openrouter=OpenRouterConfig(api_key="test_api_key"),
-                supabase=SupabaseConfig(
-                    url="https://test.supabase.co", key="test_supabase_key"
-                ),
-            )
+        config = Config(
+            openrouter=OpenRouterConfig(api_key="test_api_key"),
+            supabase=SupabaseConfig(
+                url="https://test.supabase.co", key="test_supabase_key"
+            ),
+        )
 
-            # Verify server attributes exist
-            assert hasattr(config.server, "log_level")
-            assert hasattr(config.server, "host")
-            assert hasattr(config.server, "port")
+        # Verify server attributes exist and have expected types
+        assert hasattr(config.server, "log_level")
+        assert hasattr(config.server, "host")
+        assert hasattr(config.server, "port")
+        assert isinstance(config.server.log_level, str)
+        assert isinstance(config.server.host, str)
+        assert isinstance(config.server.port, int)
 
     def test_config_validation(self):
         """Test Config validation."""
@@ -124,51 +100,35 @@ class TestConfig:
             assert isinstance(config.supabase.url, str)
             assert isinstance(config.supabase.key, str)
 
-    def test_config_repr(self):
-        """Test Config string representation."""
-        # Mock environment variables for required fields
-        with patch.dict(
-            os.environ,
-            {
-                "OPENROUTER_API_KEY": "test_api_key",
-                "SUPABASE_URL": "https://test.supabase.co",
-                "SUPABASE_KEY": "test_supabase_key",
-            },
-        ):
-            config = Config(
-                openrouter=OpenRouterConfig(api_key="test_api_key"),
-                supabase=SupabaseConfig(
-                    url="https://test.supabase.co", key="test_supabase_key"
-                ),
-            )
-            repr_str = repr(config)
+    def test_config_repr_contains_expected_content(self, standard_env_vars):
+        """Test Config repr() method returns meaningful string representation."""
+        config = Config(
+            openrouter=OpenRouterConfig(api_key="test_api_key"),
+            supabase=SupabaseConfig(
+                url="https://test.supabase.co", key="test_supabase_key"
+            ),
+        )
+        repr_str = repr(config)
 
-            # Verify repr contains config information
-            assert "Config" in repr_str
-            assert "server" in repr_str
+        # Verify repr is a string and contains identifying information
+        assert isinstance(repr_str, str)
+        assert len(repr_str) > 0
+        assert "Config" in repr_str
 
-    def test_config_str(self):
-        """Test Config string conversion."""
-        # Mock environment variables for required fields
-        with patch.dict(
-            os.environ,
-            {
-                "OPENROUTER_API_KEY": "test_api_key",
-                "SUPABASE_URL": "https://test.supabase.co",
-                "SUPABASE_KEY": "test_supabase_key",
-            },
-        ):
-            config = Config(
-                openrouter=OpenRouterConfig(api_key="test_api_key"),
-                supabase=SupabaseConfig(
-                    url="https://test.supabase.co", key="test_supabase_key"
-                ),
-            )
-            str_config = str(config)
+    def test_config_str_method_returns_readable_format(self, standard_env_vars):
+        """Test Config str() method returns human-readable string representation."""
+        config = Config(
+            openrouter=OpenRouterConfig(api_key="test_api_key"),
+            supabase=SupabaseConfig(
+                url="https://test.supabase.co", key="test_supabase_key"
+            ),
+        )
+        str_config = str(config)
 
-            # Verify str contains config information
-            assert "Config" in str_config
-            assert "server" in str_config
+        # Verify str is a string and is readable
+        assert isinstance(str_config, str)
+        assert len(str_config) > 0
+        assert "Config" in str_config
 
 
 class TestLoadConfig:
@@ -440,67 +400,63 @@ class TestConfigIntegration:
             # Clean up temporary file
             os.unlink(config_path)
 
-    def test_config_with_different_log_levels(self):
+    @pytest.mark.parametrize("log_level", ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"])
+    def test_config_with_different_log_levels(self, log_level):
         """Test config with different log levels."""
-        log_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+        # Mock toml.load with different log level
+        mock_config_data = {
+            "server": {"log_level": log_level, "host": "localhost", "port": 8000},
+            "openrouter": {"api_key": "test_api_key"},
+            "supabase": {
+                "url": "https://test.supabase.co",
+                "key": "test_supabase_key",
+            },
+        }
 
-        for level in log_levels:
-            # Mock toml.load with different log level
-            mock_config_data = {
-                "server": {"log_level": level, "host": "localhost", "port": 8000},
-                "openrouter": {"api_key": "test_api_key"},
-                "supabase": {
-                    "url": "https://test.supabase.co",
-                    "key": "test_supabase_key",
-                },
-            }
+        with (
+            patch("src.config.Path") as mock_path,
+            patch("builtins.open", mock_open()),
+            patch("src.config.toml.load", return_value=mock_config_data),
+        ):
+            # Mock Path.exists to return True
+            mock_path_instance = MagicMock()
+            mock_path_instance.exists.return_value = True
+            mock_path.return_value = mock_path_instance
 
-            with (
-                patch("src.config.Path") as mock_path,
-                patch("builtins.open", mock_open()),
-                patch("src.config.toml.load", return_value=mock_config_data),
-            ):
-                # Mock Path.exists to return True
-                mock_path_instance = MagicMock()
-                mock_path_instance.exists.return_value = True
-                mock_path.return_value = mock_path_instance
+            # Test load_config with different log level
+            config = load_config("test.toml")
 
-                # Test load_config with different log level
-                config = load_config("test.toml")
+            # Verify log level was set correctly
+            assert config.server.log_level == log_level
 
-                # Verify log level was set correctly
-                assert config.server.log_level == level
-
-    def test_config_with_different_ports(self):
+    @pytest.mark.parametrize("port", [8000, 9000, 7000, 10000, 5000])
+    def test_config_with_different_ports(self, port):
         """Test config with different ports."""
-        ports = [8000, 9000, 7000, 10000, 5000]
+        # Mock toml.load with different port
+        mock_config_data = {
+            "server": {"log_level": "INFO", "host": "localhost", "port": port},
+            "openrouter": {"api_key": "test_api_key"},
+            "supabase": {
+                "url": "https://test.supabase.co",
+                "key": "test_supabase_key",
+            },
+        }
 
-        for port in ports:
-            # Mock toml.load with different port
-            mock_config_data = {
-                "server": {"log_level": "INFO", "host": "localhost", "port": port},
-                "openrouter": {"api_key": "test_api_key"},
-                "supabase": {
-                    "url": "https://test.supabase.co",
-                    "key": "test_supabase_key",
-                },
-            }
+        with (
+            patch("src.config.Path") as mock_path,
+            patch("builtins.open", mock_open()),
+            patch("src.config.toml.load", return_value=mock_config_data),
+        ):
+            # Mock Path.exists to return True
+            mock_path_instance = MagicMock()
+            mock_path_instance.exists.return_value = True
+            mock_path.return_value = mock_path_instance
 
-            with (
-                patch("src.config.Path") as mock_path,
-                patch("builtins.open", mock_open()),
-                patch("src.config.toml.load", return_value=mock_config_data),
-            ):
-                # Mock Path.exists to return True
-                mock_path_instance = MagicMock()
-                mock_path_instance.exists.return_value = True
-                mock_path.return_value = mock_path_instance
+            # Test load_config with different port
+            config = load_config("test.toml")
 
-                # Test load_config with different port
-                config = load_config("test.toml")
-
-                # Verify port was set correctly
-                assert config.server.port == port
+            # Verify port was set correctly
+            assert config.server.port == port
 
     def test_config_error_handling_integration(self):
         """Test error handling integration in config loading."""

@@ -4,7 +4,8 @@ Basic integration tests for the MCP server.
 These tests verify that the server can start and handle basic MCP protocol operations.
 """
 
-from unittest.mock import MagicMock
+import sys
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -12,8 +13,25 @@ from src.config import Config
 from src.mcp.server import Crawl4AIMCPServer
 
 
+@pytest.mark.integration
+@pytest.mark.api
 class TestMCPServerBasic:
     """Basic integration tests for MCP server functionality."""
+
+    @pytest.fixture
+    def mock_fastmcp(self):
+        """Create a mock FastMCP setup for integration tests."""
+        mock_fastmcp_class = MagicMock()
+        mock_server = MagicMock()
+        mock_server.run = MagicMock()
+        mock_server.tool = MagicMock()
+        mock_fastmcp_class.return_value = mock_server
+        
+        mock_fastmcp_module = MagicMock()
+        mock_fastmcp_module.FastMCP = mock_fastmcp_class
+        
+        with patch.dict('sys.modules', {'mcp.server.fastmcp': mock_fastmcp_module}):
+            yield mock_fastmcp_class, mock_server
 
     @pytest.fixture
     def test_config(self) -> Config:
@@ -33,8 +51,10 @@ class TestMCPServerBasic:
 
         return config
 
-    def test_server_creation(self, test_config: Config) -> None:
+    def test_server_creation(self, test_config: Config, mock_fastmcp) -> None:
         """Test that server can be created successfully."""
+        mock_fastmcp_class, mock_server_instance = mock_fastmcp
+
         server = Crawl4AIMCPServer(test_config)
 
         assert server is not None
@@ -43,23 +63,25 @@ class TestMCPServerBasic:
         assert hasattr(server.server, "tool")
 
     @pytest.mark.asyncio
-    async def test_server_startup(self, test_config: Config) -> None:
-        """Test that server can start without errors."""
+    async def test_server_start_method_exists(self, test_config: Config, mock_fastmcp) -> None:
+        """Test that server has a start method and it's callable."""
+        mock_fastmcp_class, mock_server_instance = mock_fastmcp
+
         server = Crawl4AIMCPServer(test_config)
 
-        # Test that start doesn't raise exceptions
-        # Note: In a real test, we would need to mock the FastMCP.run() method
-        # to avoid actually starting the server
-        try:
-            # This would normally start the server, but we'll just test the method exists
-            assert hasattr(server, "start")
-            assert callable(server.start)
-        except Exception as e:
-            pytest.fail(f"Server startup failed: {e}")
+        # Verify the start method exists and is callable
+        assert hasattr(server, "start")
+        assert callable(server.start)
+        
+        # Verify the method signature is async
+        import inspect
+        assert inspect.iscoroutinefunction(server.start)
 
     @pytest.mark.asyncio
-    async def test_server_shutdown(self, test_config: Config) -> None:
+    async def test_server_shutdown(self, test_config: Config, mock_fastmcp) -> None:
         """Test that server can stop gracefully."""
+        mock_fastmcp_class, mock_server_instance = mock_fastmcp
+
         server = Crawl4AIMCPServer(test_config)
 
         # Test that stop doesn't raise exceptions
@@ -68,22 +90,36 @@ class TestMCPServerBasic:
         except Exception as e:
             pytest.fail(f"Server shutdown failed: {e}")
 
-    def test_tool_registration(self, test_config: Config) -> None:
+    def test_tool_registration(self, test_config: Config, mock_fastmcp) -> None:
         """Test that tools are properly registered."""
+        mock_fastmcp_class, mock_server_instance = mock_fastmcp
+
         server = Crawl4AIMCPServer(test_config)
 
         # Check that FastMCP server is created
         assert server.server is not None
+        
+        # Verify that FastMCP was called to create the server
+        mock_fastmcp_class.assert_called_once_with("crawl4ai-mcp")
 
-        # Check that it's a FastMCP instance
-        from mcp.server.fastmcp import FastMCP
+    def test_config_integration(self, test_config: Config, mock_fastmcp) -> None:
+        """Test that configuration is properly integrated and accessible."""
+        mock_fastmcp_class, mock_server_instance = mock_fastmcp
 
-        assert isinstance(server.server, FastMCP)
-
-    def test_config_integration(self, test_config: Config) -> None:
-        """Test that configuration is properly integrated."""
         server = Crawl4AIMCPServer(test_config)
 
-        # Check that configuration is properly stored
+        # Check that configuration is properly stored and accessible
         assert server.config == test_config
         assert server.config.server.log_level == "INFO"
+        
+        # Verify configuration flows through to components
+        assert server.config.crawling.max_concurrent_crawls == 10
+        assert server.config.crawling.chunk_size == 5000
+        assert server.config.crawling.timeout_seconds == 30
+        
+        # Verify the server components are initialized
+        assert server.server is not None
+        assert server.tools is not None
+        
+        # Test that the config is used by tools
+        assert server.tools.config == test_config

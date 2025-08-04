@@ -90,32 +90,30 @@ class TestSetupLogging:
             call_args = mock_basic_config.call_args
             assert call_args[1]["level"] == logging.INFO
 
-    def test_setup_logging_with_different_levels(self):
+    @pytest.mark.parametrize("level", ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"])
+    def test_setup_logging_with_different_levels(self, level):
         """Test setup_logging with different log levels."""
-        levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+        # Mock structlog.configure and logging.basicConfig
+        with (
+            patch("src.utils.logging.structlog.configure") as mock_configure,
+            patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
+            patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
+        ):
+            # Create mock logger
+            mock_logger = MagicMock()
+            mock_get_logger.return_value = mock_logger
 
-        for level in levels:
-            # Mock structlog.configure and logging.basicConfig
-            with (
-                patch("src.utils.logging.structlog.configure") as mock_configure,
-                patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
-                patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
-            ):
-                # Create mock logger
-                mock_logger = MagicMock()
-                mock_get_logger.return_value = mock_logger
+            # Test setup_logging with different level
+            setup_logging(level)
 
-                # Test setup_logging with different level
-                setup_logging(level)
+            # Verify structlog.configure was called
+            mock_configure.assert_called_once()
 
-                # Verify structlog.configure was called
-                mock_configure.assert_called_once()
-
-                # Verify basicConfig was called with correct level
-                mock_basic_config.assert_called_once()
-                call_args = mock_basic_config.call_args
-                expected_level = getattr(logging, level)
-                assert call_args[1]["level"] == expected_level
+            # Verify basicConfig was called with correct level
+            mock_basic_config.assert_called_once()
+            call_args = mock_basic_config.call_args
+            expected_level = getattr(logging, level)
+            assert call_args[1]["level"] == expected_level
 
     def test_setup_logging_with_invalid_level(self):
         """Test setup_logging with invalid log level."""
@@ -372,37 +370,35 @@ class TestLoggingIntegration:
             mock_get_logger.assert_called_with("test_module")
             assert result == mock_logger
 
-    def test_logging_with_different_formats(self):
+    @pytest.mark.parametrize("level,json_format", [
+        ("INFO", False),
+        ("DEBUG", True),
+        ("WARNING", False),
+        ("ERROR", True),
+    ])
+    def test_logging_with_different_formats(self, level, json_format):
         """Test logging with different format configurations."""
-        formats = [
-            ("INFO", False),
-            ("DEBUG", True),
-            ("WARNING", False),
-            ("ERROR", True),
-        ]
+        # Mock logging functions
+        with (
+            patch("src.utils.logging.structlog.configure") as mock_configure,
+            patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
+            patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
+        ):
+            # Create mock logger
+            mock_logger = MagicMock()
+            mock_get_logger.return_value = mock_logger
 
-        for level, json_format in formats:
-            # Mock logging functions
-            with (
-                patch("src.utils.logging.structlog.configure") as mock_configure,
-                patch("src.utils.logging.logging.basicConfig") as mock_basic_config,
-                patch("src.utils.logging.structlog.get_logger") as mock_get_logger,
-            ):
-                # Create mock logger
-                mock_logger = MagicMock()
-                mock_get_logger.return_value = mock_logger
+            # Test setup_logging with different formats
+            setup_logging(level, json_format=json_format)
 
-                # Test setup_logging with different formats
-                setup_logging(level, json_format=json_format)
+            # Verify structlog.configure was called
+            mock_configure.assert_called_once()
 
-                # Verify structlog.configure was called
-                mock_configure.assert_called_once()
-
-                # Verify basicConfig was called
-                mock_basic_config.assert_called_once()
-                call_args = mock_basic_config.call_args
-                expected_level = getattr(logging, level)
-                assert call_args[1]["level"] == expected_level
+            # Verify basicConfig was called
+            mock_basic_config.assert_called_once()
+            call_args = mock_basic_config.call_args
+            expected_level = getattr(logging, level)
+            assert call_args[1]["level"] == expected_level
 
     def test_logging_error_handling(self):
         """Test logging error handling scenarios."""

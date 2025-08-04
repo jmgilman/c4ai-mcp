@@ -257,16 +257,15 @@ class TestSignalHandlers:
 class TestMainEntryPoint:
     """Test cases for the main entry point."""
 
-    def test_main_entry_point(self) -> None:
-        """Test the main entry point when run directly."""
-        # Mock cli_main to avoid actually running the application
-        with patch("src.main.cli_main"):
-            # Import and run the main block
-
-            # The main block should call cli_main
-            # Since we're importing the module, we need to check if it was called
-            # This is a basic test to ensure the entry point exists
-            assert True  # Placeholder - the main block would execute on import
+    def test_main_module_has_cli_main_function(self) -> None:
+        """Test that the main module has the cli_main function available."""
+        from src.main import cli_main
+        
+        # Verify cli_main is callable
+        assert callable(cli_main)
+        
+        # Verify it has the expected attributes
+        assert hasattr(cli_main, "__call__")
 
 
 class TestLoggingSetup:

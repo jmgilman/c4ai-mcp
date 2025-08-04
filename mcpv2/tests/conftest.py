@@ -7,6 +7,7 @@ This module provides common fixtures and utilities used across all test modules.
 import tempfile
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 import toml
@@ -119,6 +120,49 @@ def mock_environment_variables(monkeypatch):
         monkeypatch.setenv(key, value)
 
     return env_vars
+
+
+@pytest.fixture
+def standard_env_vars(monkeypatch):
+    """Standard environment variables used across config tests."""
+    env_vars = {
+        "OPENROUTER_API_KEY": "test_api_key",
+        "SUPABASE_URL": "https://test.supabase.co",
+        "SUPABASE_KEY": "test_supabase_key",
+    }
+    
+    for key, value in env_vars.items():
+        monkeypatch.setenv(key, value)
+    
+    return env_vars
+
+
+@pytest.fixture
+def mock_toml_config_data():
+    """Standard TOML configuration data for testing."""
+    return {
+        "server": {"log_level": "DEBUG", "host": "127.0.0.1", "port": 9000},
+        "openrouter": {
+            "api_key": "test_api_key",
+            "embedding_model": "text-embedding-3-small",
+            "completion_model": "anthropic/claude-3.5-sonnet",
+        },
+        "supabase": {"url": "https://test.supabase.co", "key": "test_supabase_key"},
+    }
+
+
+@pytest.fixture 
+def mock_crawler_config():
+    """Standard crawler configuration for testing."""
+    config = MagicMock()
+    config.headless = True
+    config.verbose = False
+    config.javascript_enabled = True
+    config.use_cache = False
+    config.chunk_size = 1000
+    config.chunk_overlap = 100
+    config.timeout_seconds = 30
+    return config
 
 
 @pytest.fixture

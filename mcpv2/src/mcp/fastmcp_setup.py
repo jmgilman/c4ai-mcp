@@ -22,7 +22,7 @@ def create_fastmcp_server(name: str = "crawl4ai-mcp"):
         Configured FastMCP server instance
     """
     # Import here to avoid circular import
-    from mcp.server import FastMCP
+    from mcp.server.fastmcp import FastMCP
 
     return FastMCP(name)
 

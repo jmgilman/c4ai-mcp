@@ -16,7 +16,7 @@ test: ## Run unit tests only (no network calls)
 # Run integration tests only
 test-integration: ## Run integration tests (includes network calls)
     @echo "Running integration tests..."
-    uv run pytest -m integration
+    uv run pytest -m integration --no-cov
 
 # Run all tests
 test-all: ## Run all tests (unit + integration)

@@ -1,166 +1,189 @@
 # Crawl4AI MCP Server v2 - Task Tracking
 
-## Project Status: Foundation Setup Phase
+## Project Status: RAG Integration Phase
 
 **Last Updated**: 2024-12-19
-**Current Phase**: Foundation Setup
-**Next Milestone**: Basic MCP Server Running
+**Current Phase**: RAG Integration and Production Readiness
+**Next Milestone**: Full RAG Pipeline with Production Deployment
 
 ---
 
-## 🎯 Current Sprint: Foundation Setup
+## 🎯 Current Sprint: RAG Integration and Production Readiness
 
-### Task 1: Project Structure Setup
-**Status**: ✅ Completed
+### Task 6: Supabase Integration Setup
+**Status**: 🔄 Not Started
 **Priority**: Critical
-**Estimated Time**: 2-3 hours
-
-#### Subtasks:
-- [x] Create `mcpv2/` directory structure
-- [x] Set up `pyproject.toml` with core dependencies
-- [x] Create basic `src/` module structure
-- [x] Set up `.justfile` for common commands
-- [x] Create initial `README.md` for mcpv2/
-- [x] Set up `.ai/` folder within mcpv2/ with PLANNING.md
-
-#### Dependencies:
-- None (foundational task)
-
-#### Acceptance Criteria:
-- [x] `mcpv2/` directory exists with proper structure
-- [x] `pyproject.toml` includes all core dependencies
-- [x] Basic module structure is in place
-- [x] `just --list` shows available commands
-- [x] Project can be installed with `uv sync` ✅
-
----
-
-### Task 2: Configuration System
-**Status**: ✅ Completed
-**Priority**: Critical
-**Estimated Time**: 1-2 hours
-
-#### Subtasks:
-- [x] Create `src/config.py` with Pydantic models
-- [x] Define configuration schema for OpenRouter, Supabase, Server settings
-- [x] Create `config/config.example.toml` template
-- [x] Implement configuration loading and validation
-- [x] Add configuration error handling and logging
-
-#### Dependencies:
-- Task 1 (Project Structure Setup) ✅
-
-#### Acceptance Criteria:
-- [x] Configuration can be loaded from TOML file
-- [x] All required settings are validated with Pydantic
-- [x] Clear error messages for missing/invalid configuration
-- [x] Example configuration file is complete and documented
-
----
-
-### Task 3: Basic MCP Server Foundation
-**Status**: ✅ Completed
-**Priority**: Critical
-**Estimated Time**: 2-3 hours
-
-#### Subtasks:
-- [x] Install and configure `mcp[cli]` package
-- [x] Create `src/mcp/server.py` with FastMCP setup
-- [x] Implement basic server initialization
-- [x] Create `src/main.py` as entry point
-- [x] Add basic logging configuration
-- [x] Test server can start and accept connections
-
-#### Dependencies:
-- Task 1 (Project Structure Setup) ✅
-- Task 2 (Configuration System) ✅
-
-#### Acceptance Criteria:
-- [x] MCP server starts without errors
-- [x] Server responds to basic MCP protocol messages
-- [x] Logging is properly configured
-- [x] Server can be stopped gracefully
-
----
-
-### Task 4: First MCP Tool Implementation
-**Status**: ✅ Completed
-**Priority**: High
-**Estimated Time**: 2-3 hours
-
-#### Subtasks:
-- [x] Create `src/mcp/tools.py` module
-- [x] Implement `crawl_single_page` tool with basic functionality
-- [x] Add proper error handling and validation
-- [x] Create basic test for the tool
-- [x] Verify tool can be called via MCP protocol
-
-#### Dependencies:
-- Task 3 (Basic MCP Server Foundation) ✅
-
-#### Acceptance Criteria:
-- [x] `crawl_single_page` tool is registered and callable
-- [x] Tool accepts URL parameter and returns basic response
-- [x] Error handling works for invalid URLs
-- [x] Tool can be tested via MCP client
-
----
-
-### Task 5: Basic Crawling Infrastructure
-**Status**: ✅ Completed
-**Priority**: High
 **Estimated Time**: 3-4 hours
 
 #### Subtasks:
-- [x] Install and configure Crawl4AI
-- [x] Create `src/crawling/crawler.py` with basic crawling logic
-- [x] Implement content extraction and processing
-- [x] Add basic chunking functionality
-- [x] Create simple content storage (in-memory for MVP)
-- [x] Test crawling with a simple webpage
+- [ ] Install and configure Supabase Python client
+- [ ] Create `src/rag/database.py` with connection management
+- [ ] Implement database schema for documents and embeddings
+- [ ] Add connection pooling and health checks
+- [ ] Create database migration scripts
+- [ ] Add comprehensive database tests
 
 #### Dependencies:
-- Task 4 (First MCP Tool Implementation) ✅
+- Task 5 (Basic Crawling Infrastructure) ✅
 
 #### Acceptance Criteria:
-- [x] Can crawl a simple webpage successfully
-- [x] Content is extracted and chunked properly
-- [x] Crawling errors are handled gracefully
-- [x] Basic performance metrics are logged
-
-#### Notes:
-- Created comprehensive crawling infrastructure with AsyncWebCrawler integration
-- Implemented content chunking with word boundary preservation
-- Added in-memory storage for MVP with statistics tracking
-- Created proper unit tests with mocking (no network calls)
-- Created separate integration tests for real crawling scenarios
-- Updated MCP tools to use the new crawling infrastructure
-- Added multiple MCP tools: crawl_single_page, crawl_multiple_pages, get_crawl_metrics, clear_crawl_data
-- All tests pass and crawling works with real websites (Wikipedia, httpbin.org)
+- [ ] Can connect to Supabase PostgreSQL instance
+- [ ] Database schema supports documents, chunks, and embeddings
+- [ ] Connection pooling handles concurrent requests
+- [ ] Health checks validate database connectivity
+- [ ] All database operations are properly tested
 
 ---
 
-### Task 6: MVP Testing Framework
-**Status**: ⏳ Pending
+### Task 7: Embedding Generation with OpenRouter
+**Status**: 🔄 Not Started
+**Priority**: Critical
+**Estimated Time**: 2-3 hours
+
+#### Subtasks:
+- [ ] Install and configure OpenRouter client
+- [ ] Create `src/rag/embeddings.py` with embedding generation
+- [ ] Implement async batch embedding processing
+- [ ] Add embedding model configuration and validation
+- [ ] Create embedding generation tests
+- [ ] Add rate limiting and error handling
+
+#### Dependencies:
+- Task 6 (Supabase Integration Setup)
+
+#### Acceptance Criteria:
+- [ ] Can generate embeddings for text chunks
+- [ ] Batch processing handles multiple chunks efficiently
+- [ ] Rate limiting prevents API abuse
+- [ ] Error handling for API failures
+- [ ] Embedding quality validated with tests
+
+---
+
+### Task 8: Vector Search Implementation
+**Status**: 🔄 Not Started
+**Priority**: Critical
+**Estimated Time**: 3-4 hours
+
+#### Subtasks:
+- [ ] Create `src/rag/search.py` with vector search logic
+- [ ] Implement similarity search using PostgreSQL vectors
+- [ ] Add query preprocessing and embedding generation
+- [ ] Implement result ranking and filtering
+- [ ] Add search result caching
+- [ ] Create comprehensive search tests
+
+#### Dependencies:
+- Task 6 (Supabase Integration Setup)
+- Task 7 (Embedding Generation with OpenRouter)
+
+#### Acceptance Criteria:
+- [ ] Can perform vector similarity searches
+- [ ] Search results are properly ranked by relevance
+- [ ] Query response time <100ms for simple queries
+- [ ] Search results include source documents and metadata
+- [ ] Caching improves performance for repeated queries
+
+---
+
+### Task 9: RAG Pipeline Integration
+**Status**: 🔄 Not Started
+**Priority**: High
+**Estimated Time**: 2-3 hours
+
+#### Subtasks:
+- [ ] Update crawling tools to store in Supabase
+- [ ] Integrate embedding generation into crawling pipeline
+- [ ] Create `src/rag/pipeline.py` for end-to-end RAG workflow
+- [ ] Add RAG query MCP tools
+- [ ] Implement result formatting and metadata
+- [ ] Create integration tests for full RAG pipeline
+
+#### Dependencies:
+- Task 7 (Embedding Generation with OpenRouter)
+- Task 8 (Vector Search Implementation)
+
+#### Acceptance Criteria:
+- [ ] Crawled content is automatically embedded and stored
+- [ ] RAG queries return relevant results with sources
+- [ ] Pipeline handles errors gracefully
+- [ ] Performance meets targets (<100ms query response)
+- [ ] Full integration tests pass
+
+---
+
+### Task 10: Production Containerization
+**Status**: 🔄 Not Started
+**Priority**: High
+**Estimated Time**: 2-3 hours
+
+#### Subtasks:
+- [ ] Create production Dockerfile with multi-stage build
+- [ ] Set up Docker Compose for development and testing
+- [ ] Add health check endpoints
+- [ ] Configure logging for containerized environment
+- [ ] Create deployment scripts and documentation
+- [ ] Add container security best practices
+
+#### Dependencies:
+- Task 9 (RAG Pipeline Integration)
+
+#### Acceptance Criteria:
+- [ ] Docker container starts in <5 seconds
+- [ ] Health checks validate all components
+- [ ] Logging works in containerized environment
+- [ ] Container is secure and follows best practices
+- [ ] Deployment documentation is complete
+
+---
+
+### Task 11: Performance Optimization
+**Status**: 🔄 Not Started
 **Priority**: Medium
 **Estimated Time**: 2-3 hours
 
 #### Subtasks:
-- [ ] Set up basic test structure in `tests/`
-- [ ] Create unit tests for configuration system
-- [ ] Create unit tests for MCP server
-- [ ] Create integration test for crawling tool
-- [ ] Set up test runner with pytest
-- [ ] Add basic test documentation
+- [ ] Implement connection pooling for all external services
+- [ ] Add caching layer for frequently accessed data
+- [ ] Optimize database queries and indexing
+- [ ] Implement request rate limiting
+- [ ] Add performance monitoring and metrics
+- [ ] Create load testing suite
 
 #### Dependencies:
-- Task 5 (Basic Crawling Infrastructure)
+- Task 10 (Production Containerization)
 
 #### Acceptance Criteria:
-- [ ] All tests pass consistently
-- [ ] Test coverage for core functionality
-- [ ] Tests can be run with `just test`
-- [ ] Clear test output and reporting
+- [ ] Query response time <100ms for simple queries
+- [ ] Can handle 100+ concurrent requests
+- [ ] Memory usage <512MB for typical workloads
+- [ ] Performance metrics are collected and logged
+- [ ] Load tests pass with acceptable performance
+
+---
+
+### Task 12: Security and Monitoring
+**Status**: 🔄 Not Started
+**Priority**: Medium
+**Estimated Time**: 2-3 hours
+
+#### Subtasks:
+- [ ] Implement input validation and sanitization
+- [ ] Add rate limiting and abuse prevention
+- [ ] Set up structured logging with correlation IDs
+- [ ] Add error tracking and alerting
+- [ ] Implement audit logging for all operations
+- [ ] Create security testing suite
+
+#### Dependencies:
+- Task 11 (Performance Optimization)
+
+#### Acceptance Criteria:
+- [ ] All inputs are properly validated and sanitized
+- [ ] Rate limiting prevents abuse
+- [ ] Comprehensive audit trail for all operations
+- [ ] Security tests pass
+- [ ] Monitoring provides actionable insights
 
 ---
 
@@ -181,43 +204,10 @@
 ### Task 4: First MCP Tool Implementation ✅
 **Completed**: 2024-12-19
 **Summary**: Implemented `crawl_single_page` tool with URL validation, error handling, and comprehensive unit tests.
-**Completed**: 2024-12-19
-**Notes**:
-- Created complete directory structure following architecture plan
-- Set up pyproject.toml with all core dependencies (fixed hatchling build configuration)
-- Created comprehensive justfile with development commands using `uv run`
-- Added detailed README.md with setup instructions
-- Created PLANNING.md with technical architecture
-- Created TOOLS.md with critical `uv` usage documentation
-- Created OVERVIEW.md with mandatory TOOLS.md reading requirement
-- Successfully tested `uv sync` installation and justfile commands
-- Fixed dependency issues (removed non-existent `fastmcp` extra)
-- All acceptance criteria met and verified
 
-### Task 2: Configuration System ✅
+### Task 5: Basic Crawling Infrastructure ✅
 **Completed**: 2024-12-19
-**Notes**:
-- Created comprehensive Pydantic configuration models with validation
-- Implemented TOML file loading with error handling
-- Added environment variable support via pydantic-settings
-- Created detailed example configuration file with documentation
-- Built comprehensive unit tests with 95% coverage
-- Added validation for all required settings (OpenRouter, Supabase, Server, Crawling, RAG)
-- Implemented clear error messages for missing/invalid configuration
-- Created test fixtures for future development and regression testing
-- All acceptance criteria met and verified
-
-### Task 3: Basic MCP Server Foundation ✅
-**Completed**: 2024-12-19
-**Notes**:
-- Successfully installed and configured `mcp[cli]` package (correct package name)
-- Created FastMCP server implementation with proper tool registration using decorators
-- Implemented basic server initialization with health check tool
-- Created main entry point with configuration loading and graceful shutdown
-- Added structured logging configuration with configurable levels
-- Built comprehensive test suite with 91% coverage
-- All acceptance criteria met and verified
-- Server can start, accept connections, and handle basic MCP protocol messages
+**Summary**: Created comprehensive crawling infrastructure with AsyncWebCrawler integration, content chunking, in-memory storage, and multiple MCP tools.
 
 ---
 
@@ -227,16 +217,19 @@
 
 ---
 
-## 🎯 Next Milestone: Basic RAG Integration
+## 🎯 Next Milestone: Full RAG Pipeline with Production Deployment
 
 **Target Date**: TBD
-**Prerequisites**: All Foundation Setup tasks completed
+**Prerequisites**: All RAG Integration tasks completed
 
 ### Upcoming Tasks (Not Yet Started):
-- Task 7: Supabase Integration Setup
-- Task 8: Embedding Generation with OpenRouter
-- Task 9: Basic RAG Search Implementation
-- Task 10: Docker Containerization
+- Task 6: Supabase Integration Setup
+- Task 7: Embedding Generation with OpenRouter
+- Task 8: Vector Search Implementation
+- Task 9: RAG Pipeline Integration
+- Task 10: Production Containerization
+- Task 11: Performance Optimization
+- Task 12: Security and Monitoring
 
 ---
 
@@ -287,9 +280,9 @@ just clean
 
 ## 🎯 Current Focus
 
-**Next Task**: Task 2 - Configuration System
-**Goal**: Set up robust configuration management with Pydantic validation
-**Timeline**: 1-2 hours
-**Dependencies**: Task 1 (completed)
+**Next Task**: Task 6 - Supabase Integration Setup
+**Goal**: Set up database connectivity and schema for RAG functionality
+**Timeline**: 3-4 hours
+**Dependencies**: Task 5 (completed)
 
-Ready to proceed with Task 2 when you give the go-ahead!
+Ready to proceed with Task 6 when you give the go-ahead!

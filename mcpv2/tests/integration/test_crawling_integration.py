@@ -18,6 +18,7 @@ from src.crawling.crawler import Crawl4AICrawler, quick_crawl
 
 
 @pytest.mark.integration
+@pytest.mark.crawling
 @pytest.mark.asyncio
 class TestCrawlingIntegration:
     """Integration tests for crawling functionality."""
@@ -37,17 +38,29 @@ class TestCrawlingIntegration:
 
     @pytest.mark.asyncio
     async def test_crawl_wikipedia_page(self, config):
-        """Test crawling a Wikipedia page."""
+        """Test crawling a Wikipedia page with comprehensive content verification."""
         # Use a well-known, stable Wikipedia page
         url = "https://en.wikipedia.org/wiki/Python_(programming_language)"
 
         result = await quick_crawl(url, config)
 
-        # Verify the result
+        # Verify the result structure
         assert result.success is True
         assert len(result.markdown) > 0
-        assert "Python" in result.markdown or "programming" in result.markdown.lower()
         assert result.metadata is not None
+        
+        # Verify content quality - should contain expected Wikipedia page elements
+        content_lower = result.markdown.lower()
+        assert any(term in content_lower for term in ["python", "programming", "language"])
+        
+        # Verify the content is substantial (not just a minimal page)
+        assert len(result.markdown) > 500, "Content should be substantial for a Wikipedia page"
+        
+        # Verify metadata contains expected fields
+        assert isinstance(result.metadata, dict)
+        # Wikipedia pages typically have titles
+        if "title" in result.metadata:
+            assert "python" in result.metadata["title"].lower() or "Python" in result.metadata["title"]
 
     @pytest.mark.asyncio
     async def test_crawl_httpbin(self, config):
@@ -63,7 +76,7 @@ class TestCrawlingIntegration:
 
     @pytest.mark.asyncio
     async def test_crawl_multiple_pages(self, config):
-        """Test crawling multiple pages concurrently."""
+        """Test crawling multiple pages concurrently with detailed verification."""
         crawler = Crawl4AICrawler(config)
 
         # Use reliable test URLs
@@ -74,17 +87,36 @@ class TestCrawlingIntegration:
 
         url_chunks = await crawler.crawl_multiple_pages(urls)
 
-        # Verify results
+        # Verify results structure
         assert len(url_chunks) == 2
+        assert all(url in url_chunks for url in urls)
 
         # Check that at least one URL was successfully crawled
         successful_crawls = sum(1 for chunks in url_chunks.values() if chunks)
         assert successful_crawls > 0
 
-        # Check metrics
+        # Verify content quality for successful crawls
+        for url, chunks in url_chunks.items():
+            if chunks:  # If crawl was successful
+                assert len(chunks) > 0
+                # Verify all chunks have the same URL
+                assert all(chunk.url == url for chunk in chunks)
+                # Verify chunk indexing is correct
+                assert all(0 <= chunk.chunk_index < len(chunks) for chunk in chunks)
+                # Verify total_chunks is consistent
+                assert all(chunk.total_chunks == len(chunks) for chunk in chunks)
+
+        # Check metrics are meaningful
         metrics = crawler.get_metrics()
         assert metrics.pages_crawled > 0
         assert metrics.success_rate > 0
+        assert 0 <= metrics.success_rate <= 100
+        
+        # Verify metrics consistency
+        total_operations = metrics.success_count + metrics.error_count
+        if total_operations > 0:
+            expected_rate = (metrics.success_count / total_operations) * 100
+            assert abs(metrics.success_rate - expected_rate) < 0.1
 
     @pytest.mark.asyncio
     async def test_crawl_and_store_functionality(self, config):

@@ -68,7 +68,7 @@ class TestCrawl4AIMCPServer:
 
     @pytest.mark.asyncio
     async def test_server_start(self):
-        """Test server start functionality."""
+        """Test server start functionality with behavior verification."""
         # Create a mock config
         mock_config = MagicMock()
         mock_config.server.log_level = "INFO"
@@ -79,8 +79,9 @@ class TestCrawl4AIMCPServer:
             patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
             patch("src.mcp.server.setup_logging") as mock_setup_logging,
         ):
-            # Create mock server and tools
+            # Create mock server and tools with expected behavior
             mock_server = MagicMock()
+            mock_server.run = MagicMock()  # Ensure run method exists
             mock_tools = MagicMock()
             mock_create_server.return_value = mock_server
             mock_register_tools.return_value = mock_tools
@@ -88,14 +89,23 @@ class TestCrawl4AIMCPServer:
             # Initialize the server
             server = Crawl4AIMCPServer(mock_config)
 
+            # Verify server was properly initialized
+            assert server.config == mock_config
+            assert server.server == mock_server
+            assert server.tools == mock_tools
+
             # Test server start
             await server.start()
 
-            # Verify logging was set up
+            # Verify logging was set up with correct level
             mock_setup_logging.assert_called_once_with("INFO")
 
-            # Verify server run was called
+            # Verify server run was called exactly once
             mock_server.run.assert_called_once()
+            
+            # Verify server is ready for operation
+            assert server.server is not None
+            assert hasattr(server.server, 'run')
 
     @pytest.mark.asyncio
     async def test_server_stop(self):
