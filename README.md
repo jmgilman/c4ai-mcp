@@ -369,13 +369,72 @@ USE_KNOWLEDGE_GRAPH=false
 
 ## Running the Server
 
-### Using Docker
+### Using Docker (Recommended)
+
+#### Quick Start with Management Scripts
+
+The easiest way to run the server is using the provided management scripts:
 
 ```bash
+# Start the server (rebuilds and starts container)
+./startup.sh
+
+# Start with force rebuild
+./startup.sh --force-rebuild
+
+# Start without rebuilding (faster if image exists)
+./startup.sh --no-rebuild
+
+# Stop the server
+./stop.sh
+
+# Stop without confirmation
+./stop.sh --force
+```
+
+#### Using Just Commands
+
+If you have `just` installed, you can use these convenient commands:
+
+```bash
+# List all available commands
+just --list
+
+# Start the server
+just start
+
+# Start with rebuild
+just start-rebuild
+
+# Start without rebuild
+just start-fast
+
+# Stop the server
+just stop
+
+# Check status
+just status
+
+# View logs
+just logs
+
+# Restart
+just restart
+```
+
+#### Manual Docker Commands
+
+For manual control:
+
+```bash
+# Build the image
+docker build -t mcp/crawl4ai-rag --build-arg PORT=8051 .
+
+# Run the container
 docker run --env-file .env -p 8051:8051 mcp/crawl4ai-rag
 ```
 
-### Using Python
+### Using Python (No Docker)
 
 ```bash
 uv run src/crawl4ai_mcp.py
@@ -414,7 +473,7 @@ Once you have the server running with SSE transport, you can connect to it using
 >
 > **Note for Docker users**: Use `host.docker.internal` instead of `localhost` if your client is running in a different container. This will apply if you are using this MCP server within n8n!
 
-> **Note for Claude Code users**: 
+> **Note for Claude Code users**:
 ```
 claude mcp add-json crawl4ai-rag '{"type":"sse","url":"http://localhost:8051/sse"}' --scope user
 ```
@@ -452,11 +511,11 @@ Add this server to your MCP configuration for Claude Desktop, Windsurf, or any o
   "mcpServers": {
     "crawl4ai-rag": {
       "command": "docker",
-      "args": ["run", "--rm", "-i", 
-               "-e", "TRANSPORT", 
-               "-e", "OPENAI_API_KEY", 
+      "args": ["run", "--rm", "-i",
+               "-e", "TRANSPORT",
+               "-e", "OPENAI_API_KEY",
                "-e", "OPENROUTER_API_KEY",
-               "-e", "SUPABASE_URL", 
+               "-e", "SUPABASE_URL",
                "-e", "SUPABASE_SERVICE_KEY",
                "-e", "USE_KNOWLEDGE_GRAPH",
                "-e", "NEO4J_URI",
@@ -499,7 +558,7 @@ The Neo4j database stores code structure as:
 
 **Nodes:**
 - `Repository`: GitHub repositories
-- `File`: Python files within repositories  
+- `File`: Python files within repositories
 - `Class`: Python classes with methods and attributes
 - `Method`: Class methods with parameter information
 - `Function`: Standalone functions
