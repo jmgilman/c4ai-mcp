@@ -5,13 +5,13 @@ MCP Server startup script for IDE integration.
 This script starts the Crawl4AI MCP server for use with IDEs like Cursor.
 """
 
-import sys
 import signal
+import sys
 
 # Import from the installed package using the correct module structure
 from src.config import Config
-from src.utils.logging import setup_logging
 from src.mcp.fastmcp_setup import create_fastmcp_server, register_crawl4ai_tools
+from src.utils.logging import setup_logging
 
 
 def signal_handler(signum, frame):

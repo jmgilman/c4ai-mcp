@@ -260,12 +260,12 @@ class TestMainEntryPoint:
     def test_main_module_has_cli_main_function(self) -> None:
         """Test that the main module has the cli_main function available."""
         from src.main import cli_main
-        
+
         # Verify cli_main is callable
         assert callable(cli_main)
-        
+
         # Verify it has the expected attributes
-        assert hasattr(cli_main, "__call__")
+        assert callable(cli_main)
 
 
 class TestLoggingSetup:

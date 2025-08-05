@@ -39,7 +39,7 @@ class Crawl4AITools:
         self.logger.info("Registering MCP tools")
 
         # Register health check tool
-        @self.server.tool()
+        @self.server.tool()  # type: ignore[misc]
         def health_check() -> str:
             """Check the health status of the MCP server."""
             self.logger.debug("Executing health check")
@@ -60,7 +60,7 @@ class Crawl4AITools:
             return f"Server is healthy. Status: {health_status}"
 
         # Register crawl_single_page tool
-        @self.server.tool()
+        @self.server.tool()  # type: ignore[misc]
         async def crawl_single_page(url: str) -> dict[str, Any]:
             """
             Crawl a single web page and store its content in Supabase.
@@ -134,7 +134,7 @@ class Crawl4AITools:
         self.logger.info("Registered crawl_single_page tool")
 
         # Register crawl_multiple_pages tool
-        @self.server.tool()
+        @self.server.tool()  # type: ignore[misc]
         async def crawl_multiple_pages(urls: list[str]) -> dict[str, Any]:
             """
             Crawl multiple web pages concurrently and store their content.
@@ -207,7 +207,7 @@ class Crawl4AITools:
                 }
 
         # Register get_crawl_metrics tool
-        @self.server.tool()
+        @self.server.tool()  # type: ignore[misc]
         def get_crawl_metrics() -> dict[str, Any]:
             """
             Get current crawling metrics and statistics.
@@ -254,8 +254,46 @@ class Crawl4AITools:
                     "timestamp": self._get_timestamp(),
                 }
 
+        # Register enhanced metrics tool
+        @self.server.tool()  # type: ignore[misc]
+        def get_enhanced_crawl_stats() -> dict[str, Any]:
+            """
+            Get comprehensive crawling statistics including memory usage and configuration.
+
+            Returns:
+                Enhanced crawling metrics, memory info, and configuration details
+            """
+            self.logger.info("Executing get_enhanced_crawl_stats")
+
+            try:
+                enhanced_stats = self.crawler.get_enhanced_stats()
+
+                response = {
+                    "status": "success",
+                    "enhanced_stats": enhanced_stats,
+                    "timestamp": self._get_timestamp(),
+                }
+
+                self.logger.info(
+                    "get_enhanced_crawl_stats completed successfully", result=response
+                )
+                return response
+
+            except Exception as e:
+                self.logger.error(
+                    "Unexpected error in get_enhanced_crawl_stats",
+                    error=str(e),
+                    exc_info=True,
+                )
+                return {
+                    "status": "error",
+                    "error": "Internal server error",
+                    "message": "An unexpected error occurred while retrieving enhanced stats",
+                    "timestamp": self._get_timestamp(),
+                }
+
         # Register clear_crawl_data tool
-        @self.server.tool()
+        @self.server.tool()  # type: ignore[misc]
         def clear_crawl_data() -> dict[str, Any]:
             """
             Clear all stored crawl data and reset metrics.

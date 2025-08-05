@@ -130,10 +130,10 @@ def standard_env_vars(monkeypatch):
         "SUPABASE_URL": "https://test.supabase.co",
         "SUPABASE_KEY": "test_supabase_key",
     }
-    
+
     for key, value in env_vars.items():
         monkeypatch.setenv(key, value)
-    
+
     return env_vars
 
 
@@ -151,7 +151,7 @@ def mock_toml_config_data():
     }
 
 
-@pytest.fixture 
+@pytest.fixture
 def mock_crawler_config():
     """Standard crawler configuration for testing."""
     config = MagicMock()

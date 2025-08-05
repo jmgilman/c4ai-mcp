@@ -48,14 +48,14 @@ class TestCrawlingIntegration:
         assert result.success is True
         assert len(result.markdown) > 0
         assert result.metadata is not None
-        
+
         # Verify content quality - should contain expected Wikipedia page elements
         content_lower = result.markdown.lower()
         assert any(term in content_lower for term in ["python", "programming", "language"])
-        
+
         # Verify the content is substantial (not just a minimal page)
         assert len(result.markdown) > 500, "Content should be substantial for a Wikipedia page"
-        
+
         # Verify metadata contains expected fields
         assert isinstance(result.metadata, dict)
         # Wikipedia pages typically have titles
@@ -111,7 +111,7 @@ class TestCrawlingIntegration:
         assert metrics.pages_crawled > 0
         assert metrics.success_rate > 0
         assert 0 <= metrics.success_rate <= 100
-        
+
         # Verify metrics consistency
         total_operations = metrics.success_count + metrics.error_count
         if total_operations > 0:

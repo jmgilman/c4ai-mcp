@@ -68,7 +68,7 @@ class TestCrawl4AITools:
 
     @pytest.mark.parametrize("url", [
         "https://example.com",
-        "http://example.com", 
+        "http://example.com",
         "https://example.com/path",
         "https://example.com/path?param=value",
         "https://sub.example.com",
@@ -91,13 +91,13 @@ class TestCrawl4AITools:
         ):
             # Create tools instance
             tools = Crawl4AITools(mock_server, mock_config)
-            
+
             # Should not raise an exception
             tools._validate_url(url)
 
     @pytest.mark.parametrize("url", [
         "invalid-url",
-        "not-a-url", 
+        "not-a-url",
         "ftp://example.com",  # Unsupported protocol
         "file:///path/to/file",  # Unsupported protocol
         "mailto:user@example.com",  # Unsupported protocol
@@ -120,7 +120,7 @@ class TestCrawl4AITools:
         ):
             # Create tools instance
             tools = Crawl4AITools(mock_server, mock_config)
-            
+
             with pytest.raises(ValueError):
                 tools._validate_url(url)
 
@@ -161,11 +161,11 @@ class TestCrawl4AITools:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
-            tools = Crawl4AITools(mock_server, mock_config)
+            Crawl4AITools(mock_server, mock_config)
 
             # Verify that server.tool() was called multiple times
             # This indicates that the decorators were applied to the inner functions
@@ -186,7 +186,7 @@ class TestCrawl4AITools:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
@@ -244,7 +244,7 @@ class TestToolFunctions:
             mock_get_logger.return_value = mock_logger
 
             # Create tools instance - this should trigger tool registration
-            tools = Crawl4AITools(mock_server, mock_config)
+            Crawl4AITools(mock_server, mock_config)
 
             # Verify that server.tool() was called multiple times (tools were registered)
             assert mock_server.tool.call_count >= 4
@@ -260,11 +260,11 @@ class TestToolFunctions:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
-            tools = Crawl4AITools(mock_server, mock_config)
+            Crawl4AITools(mock_server, mock_config)
 
             # Verify that server.tool() was called multiple times
             assert mock_server.tool.call_count >= 4
@@ -293,7 +293,7 @@ class TestToolFunctions:
         mock_crawler.reset_metrics.return_value = None
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
@@ -351,7 +351,7 @@ class TestToolFunctions:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance
@@ -488,7 +488,7 @@ class TestToolsIntegration:
         mock_crawler = MagicMock()
 
         with (
-            patch("src.mcp.tools.get_logger") as mock_get_logger,
+            patch("src.mcp.tools.get_logger"),
             patch("src.mcp.tools.Crawl4AICrawler", return_value=mock_crawler),
         ):
             # Create tools instance

@@ -7,6 +7,7 @@ A modern, high-performance Model Context Protocol (MCP) server providing web cra
 - **Fast Web Crawling**: Async web crawling with intelligent content extraction
 - **RAG Integration**: Vector search with Supabase PostgreSQL
 - **OpenRouter Support**: Cost-effective LLM API integration
+- **Plugin Architecture**: Extensible plugin system for easy tool addition
 - **Modern Architecture**: Built with FastMCP, Pydantic, and async/await
 - **Production Ready**: Docker containerization with secure configuration
 - **Comprehensive Testing**: LLM-independent testing with live server validation
@@ -66,6 +67,14 @@ mcpv2/
 │   ├── models.py          # Data models and schemas
 │   ├── exceptions.py      # Custom exceptions
 │   ├── mcp/              # MCP server implementation
+│   │   ├── plugins/      # Plugin system
+│   │   │   ├── base.py   # Plugin base interface
+│   │   │   ├── registry.py # Plugin discovery & management
+│   │   │   ├── crawling.py # Web crawling tools
+│   │   │   ├── metrics.py  # Metrics & statistics tools
+│   │   │   └── health.py   # Health check tools
+│   │   ├── server.py     # MCP server core
+│   │   └── tools.py      # Legacy tools (deprecated)
 │   ├── crawling/          # Web crawling logic
 │   ├── rag/              # RAG functionality
 │   └── utils/            # Utility functions
@@ -139,6 +148,51 @@ timeout_seconds = 30
 similarity_threshold = 0.7
 max_results = 10
 ```
+
+## 🔌 Plugin System
+
+The server uses an extensible plugin architecture that makes adding new tools straightforward:
+
+### Available Plugins
+
+- **CrawlingPlugin**: Web page crawling tools (`crawl_single_page`, `crawl_multiple_pages`)
+- **MetricsPlugin**: Statistics and monitoring tools (`get_crawl_metrics`, `get_enhanced_crawl_stats`, `clear_crawl_data`)
+- **HealthPlugin**: Server health monitoring (`health_check`)
+
+### Adding New Tools
+
+Create a new plugin by extending the base plugin class:
+
+```python
+# src/mcp/plugins/my_plugin.py
+from .base import MCPPlugin, ToolMetadata
+
+class MyPlugin(MCPPlugin):
+    @property
+    def name(self) -> str:
+        return "my_plugin"
+    
+    @property
+    def version(self) -> str:
+        return "1.0.0"
+    
+    def get_tools(self) -> List[ToolMetadata]:
+        return [
+            ToolMetadata(
+                name="my_tool",
+                description="Description of my tool",
+                parameters={"param": {"type": "string", "required": True}}
+            )
+        ]
+    
+    def register_tools(self, server: Any) -> None:
+        @server.tool()
+        async def my_tool(param: str) -> Dict[str, Any]:
+            # Tool implementation
+            return {"result": f"Processed: {param}"}
+```
+
+The plugin system automatically discovers and registers new plugins on server startup.
 
 ## 🧪 Testing
 

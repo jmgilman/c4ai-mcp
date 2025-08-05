@@ -10,7 +10,6 @@ import ast
 import os
 import re
 from pathlib import Path
-from typing import List, Dict, Set, Tuple
 
 
 class ImportConverter:
@@ -19,8 +18,8 @@ class ImportConverter:
     def __init__(self, src_dir: str = "src"):
         self.src_dir = Path(src_dir)
         self.package_name = "src"
-        self.import_mapping: Dict[str, str] = {}
-        self.processed_files: Set[str] = set()
+        self.import_mapping: dict[str, str] = {}
+        self.processed_files: set[str] = set()
 
     def scan_package_structure(self) -> None:
         """Scan the package structure to build import mappings."""
@@ -46,7 +45,7 @@ class ImportConverter:
             return False
 
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 content = f.read()
 
             # Parse the file
@@ -139,13 +138,13 @@ class ImportConverter:
         for relative_path, absolute_path in sorted(self.import_mapping.items()):
             print(f"{relative_path} -> {absolute_path}")
 
-    def validate_imports(self) -> List[str]:
+    def validate_imports(self) -> list[str]:
         """Validate that all imports are now absolute."""
         errors = []
 
         for py_file in self.src_dir.rglob("*.py"):
             try:
-                with open(py_file, "r", encoding="utf-8") as f:
+                with open(py_file, encoding="utf-8") as f:
                     content = f.read()
 
                 # Check for relative imports

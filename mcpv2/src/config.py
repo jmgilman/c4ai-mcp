@@ -118,6 +118,40 @@ class CrawlingConfig(BaseModel):
         default=0, ge=0, description="Minimum word threshold"
     )
 
+    # New v0.7.x specific settings
+    memory_threshold: float = Field(
+        default=0.8, ge=0.1, le=0.95,
+        description="Memory usage threshold for adaptive crawling"
+    )
+    enable_adaptive_crawling: bool = Field(
+        default=True, description="Enable adaptive crawling features"
+    )
+    virtual_scroll_enabled: bool = Field(
+        default=False, description="Enable virtual scroll for infinite pages"
+    )
+    session_reuse: bool = Field(
+        default=True, description="Reuse browser sessions for efficiency"
+    )
+    page_timeout_ms: int = Field(
+        default=30000, ge=5000, le=300000,
+        description="Page timeout in milliseconds"
+    )
+    max_retries: int = Field(
+        default=3, ge=0, le=10, description="Maximum retry attempts for failed requests"
+    )
+    retry_delay: float = Field(
+        default=1.0, ge=0.1, le=60.0, description="Base delay between retries in seconds"
+    )
+    browser_type: str = Field(
+        default="chromium", description="Browser type to use (chromium, firefox, webkit)"
+    )
+    citation_links: bool = Field(
+        default=True, description="Enable citation-style links in markdown"
+    )
+    dynamic_threshold: bool = Field(
+        default=True, description="Use dynamic content threshold instead of fixed"
+    )
+
 
 class RAGConfig(BaseModel):
     """Configuration for RAG (Retrieval Augmented Generation) settings."""

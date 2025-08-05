@@ -23,13 +23,13 @@ class TestCrawl4AIMCPServer:
         # Mock the FastMCP setup functions
         with (
             patch("src.mcp.server.create_fastmcp_server") as mock_create_server,
-            patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
+            patch("src.mcp.server.register_plugins_with_server") as mock_register_plugins,
         ):
-            # Create mock server and tools
+            # Create mock server and plugin registry
             mock_server = MagicMock()
-            mock_tools = MagicMock()
+            mock_registry = MagicMock()
             mock_create_server.return_value = mock_server
-            mock_register_tools.return_value = mock_tools
+            mock_register_plugins.return_value = mock_registry
 
             # Initialize the server
             server = Crawl4AIMCPServer(mock_config)
@@ -37,11 +37,11 @@ class TestCrawl4AIMCPServer:
             # Verify initialization
             assert server.config == mock_config
             assert server.server == mock_server
-            assert server.tools == mock_tools
+            assert server.plugin_registry == mock_registry
 
             # Verify setup functions were called
             mock_create_server.assert_called_once_with("crawl4ai-mcp")
-            mock_register_tools.assert_called_once_with(mock_server, mock_config)
+            mock_register_plugins.assert_called_once_with(mock_server, mock_config)
 
     def test_server_initialization_with_custom_name(self):
         """Test server initialization with custom server name."""
@@ -52,13 +52,13 @@ class TestCrawl4AIMCPServer:
         # Mock the FastMCP setup functions
         with (
             patch("src.mcp.server.create_fastmcp_server") as mock_create_server,
-            patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
+            patch("src.mcp.server.register_plugins_with_server") as mock_register_plugins,
         ):
-            # Create mock server and tools
+            # Create mock server and plugin registry
             mock_server = MagicMock()
-            mock_tools = MagicMock()
+            mock_registry = MagicMock()
             mock_create_server.return_value = mock_server
-            mock_register_tools.return_value = mock_tools
+            mock_register_plugins.return_value = mock_registry
 
             # Initialize the server with custom name
             Crawl4AIMCPServer(mock_config)
@@ -76,15 +76,15 @@ class TestCrawl4AIMCPServer:
         # Mock the FastMCP setup functions
         with (
             patch("src.mcp.server.create_fastmcp_server") as mock_create_server,
-            patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
+            patch("src.mcp.server.register_plugins_with_server") as mock_register_plugins,
             patch("src.mcp.server.setup_logging") as mock_setup_logging,
         ):
-            # Create mock server and tools with expected behavior
+            # Create mock server and plugin registry with expected behavior
             mock_server = MagicMock()
             mock_server.run = MagicMock()  # Ensure run method exists
-            mock_tools = MagicMock()
+            mock_registry = MagicMock()
             mock_create_server.return_value = mock_server
-            mock_register_tools.return_value = mock_tools
+            mock_register_plugins.return_value = mock_registry
 
             # Initialize the server
             server = Crawl4AIMCPServer(mock_config)
@@ -92,7 +92,7 @@ class TestCrawl4AIMCPServer:
             # Verify server was properly initialized
             assert server.config == mock_config
             assert server.server == mock_server
-            assert server.tools == mock_tools
+            assert server.plugin_registry == mock_registry
 
             # Test server start
             await server.start()
@@ -102,7 +102,7 @@ class TestCrawl4AIMCPServer:
 
             # Verify server run was called exactly once
             mock_server.run.assert_called_once()
-            
+
             # Verify server is ready for operation
             assert server.server is not None
             assert hasattr(server.server, 'run')
@@ -117,13 +117,13 @@ class TestCrawl4AIMCPServer:
         # Mock the FastMCP setup functions
         with (
             patch("src.mcp.server.create_fastmcp_server") as mock_create_server,
-            patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
+            patch("src.mcp.server.register_plugins_with_server") as mock_register_plugins,
         ):
-            # Create mock server and tools
+            # Create mock server and plugin registry
             mock_server = MagicMock()
-            mock_tools = MagicMock()
+            mock_registry = MagicMock()
             mock_create_server.return_value = mock_server
-            mock_register_tools.return_value = mock_tools
+            mock_register_plugins.return_value = mock_registry
 
             # Initialize the server
             server = Crawl4AIMCPServer(mock_config)
@@ -131,8 +131,8 @@ class TestCrawl4AIMCPServer:
             # Test server stop
             await server.stop()
 
-            # Verify that stop method exists and was called
-            # (FastMCP handles graceful shutdown automatically)
+            # Verify that plugin cleanup was called
+            mock_registry.cleanup_plugins.assert_called_once()
 
     @pytest.mark.asyncio
     async def test_server_start_with_none_server(self):
@@ -144,7 +144,7 @@ class TestCrawl4AIMCPServer:
         # Mock the FastMCP setup functions to return None
         with (
             patch("src.mcp.server.create_fastmcp_server", return_value=None),
-            patch("src.mcp.server.register_crawl4ai_tools", return_value=None),
+            patch("src.mcp.server.register_plugins_with_server", return_value=None),
             patch("src.mcp.server.setup_logging") as mock_setup_logging,
         ):
             # Initialize the server
@@ -269,14 +269,14 @@ class TestServerIntegration:
         # Mock all dependencies
         with (
             patch("src.mcp.server.create_fastmcp_server") as mock_create_server,
-            patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
+            patch("src.mcp.server.register_plugins_with_server") as mock_register_plugins,
             patch("src.mcp.server.setup_logging") as mock_setup_logging,
         ):
-            # Create mock server and tools
+            # Create mock server and plugin registry
             mock_server = MagicMock()
-            mock_tools = MagicMock()
+            mock_registry = MagicMock()
             mock_create_server.return_value = mock_server
-            mock_register_tools.return_value = mock_tools
+            mock_register_plugins.return_value = mock_registry
 
             # Create server instance
             server = Crawl4AIMCPServer(mock_config)
@@ -289,9 +289,10 @@ class TestServerIntegration:
 
             # Verify all methods were called
             mock_create_server.assert_called_once()
-            mock_register_tools.assert_called_once()
+            mock_register_plugins.assert_called_once()
             mock_setup_logging.assert_called_once_with("INFO")
             mock_server.run.assert_called_once()
+            mock_registry.cleanup_plugins.assert_called_once()
 
     @pytest.mark.asyncio
     async def test_server_with_different_log_levels(self):
@@ -306,14 +307,14 @@ class TestServerIntegration:
             # Mock all dependencies
             with (
                 patch("src.mcp.server.create_fastmcp_server") as mock_create_server,
-                patch("src.mcp.server.register_crawl4ai_tools") as mock_register_tools,
+                patch("src.mcp.server.register_plugins_with_server") as mock_register_plugins,
                 patch("src.mcp.server.setup_logging") as mock_setup_logging,
             ):
-                # Create mock server and tools
+                # Create mock server and plugin registry
                 mock_server = MagicMock()
-                mock_tools = MagicMock()
+                mock_registry = MagicMock()
                 mock_create_server.return_value = mock_server
-                mock_register_tools.return_value = mock_tools
+                mock_register_plugins.return_value = mock_registry
 
                 # Create server instance
                 server = Crawl4AIMCPServer(mock_config)
